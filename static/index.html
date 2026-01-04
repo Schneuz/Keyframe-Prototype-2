@@ -1,0 +1,3591 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Keyframe Pipeline - Modulare Konfiguration</title>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/frontend/styles/main.css?v=20250112f">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>🎬 Keyframe Pipeline</h1>
+            </div>
+            <div class="header-status" id="header-status">
+                <div class="status-indicator" id="pipeline-status-indicator">
+                    <div class="status-dot status-stopped"></div>
+                    <span class="status-text">Bereit</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="startPipeline()">
+                    🚀 Pipeline starten
+                </button>
+                <button class="btn btn-warning" id="pause-resume-btn" onclick="togglePauseResume()">
+                    ⏸️ Pausieren
+                </button>
+                <button class="btn btn-secondary" onclick="stopPipeline()">
+                    ⏹️ Stoppen
+                </button>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-navigation">
+            <div class="tab-list">
+                <button class="tab-button active" data-tab="pipeline" onclick="switchTab('pipeline')">
+                    🔧 Pipeline
+                </button>
+                <button class="tab-button" data-tab="status" onclick="switchTab('status')">
+                    📊 Status
+                </button>
+                <button class="tab-button" data-tab="results" onclick="switchTab('results')">
+                    📸 Ergebnisse
+                </button>
+                <button class="tab-button" data-tab="frame-analysis" onclick="switchTab('frame-analysis')">
+                    🔍 Frame-Analyse
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Pipeline Builder Tab -->
+            <div class="tab-content active" id="tab-pipeline">
+                <section class="section">
+                    <div id="pipeline-builder-container"></div>
+                </section>
+            </div>
+
+
+            <!-- Runtime Status Tab -->
+            <div class="tab-content" id="tab-status">
+                <section class="section">
+                    <div class="runtime-status">
+                        <h3>📊 Pipeline-Status</h3>
+                        <div class="status-grid">
+                            <div class="status-card">
+                                <div class="status-icon">🎯</div>
+                                <div class="status-info">
+                                    <div class="status-label">Verarbeitete Frames</div>
+                                    <div class="status-value" id="processed-frames">0</div>
+                                </div>
+                            </div>
+                            <div class="status-card">
+                                <div class="status-icon">✅</div>
+                                <div class="status-info">
+                                    <div class="status-label">Behaltene Frames</div>
+                                    <div class="status-value" id="kept-frames">0</div>
+                                </div>
+                            </div>
+                            <div class="status-card">
+                                <div class="status-icon">⚡</div>
+                                <div class="status-info">
+                                    <div class="status-label">FPS</div>
+                                    <div class="status-value" id="current-fps">0.0</div>
+                                </div>
+                            </div>
+                            <div class="status-card">
+                                <div class="status-icon">⏱️</div>
+                                <div class="status-info">
+                                    <div class="status-label">Laufzeit</div>
+                                    <div class="status-value" id="runtime">00:00:00</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Verarbeitungsdetails Container -->
+                        <div id="processing-details"></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Results Tab -->
+            <div class="tab-content" id="tab-results">
+                <section class="section">
+                    <div class="results-section">
+                        <h3>📸 Ergebnisse</h3>
+                        <div class="results-controls">
+                            <button class="btn btn-primary" onclick="openExportOptions()">
+                                📦 Exportieren…
+                            </button>
+                            <button class="btn btn-secondary" onclick="clearResults()">
+                                🗑️ Löschen
+                            </button>
+                        </div>
+                        <div class="results-grid" id="results-grid">
+                            <div class="empty-results">
+                                <div class="empty-icon">📷</div>
+                                <div class="empty-text">Keine Ergebnisse</div>
+                                <div class="empty-description">Starten Sie die Pipeline, um Frames zu analysieren</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Frame-Analyse Tab -->
+            <div class="tab-content" id="tab-frame-analysis">
+                <section class="section">
+                    <div class="frame-analysis-section">
+                        <h3>🔍 Frame-Analyse</h3>
+                        <div class="frame-analysis-controls">
+                            <button class="btn btn-primary" onclick="loadAllFrameBlocks()">
+                                📥 Alle Frames laden
+                            </button>
+                            <button class="btn btn-secondary" onclick="clearFrameAnalysis()">
+                                🗑️ Analyse löschen
+                            </button>
+                        </div>
+                        <div class="frame-analysis-content" id="frame-analysis-content">
+                            <div class="empty-frame-analysis">
+                                <div class="empty-icon">🔍</div>
+                                <div class="empty-text">Keine Frame-Analyse</div>
+                                <div class="empty-description">Laden Sie Frames, um sie zu analysieren</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <p>&copy; 2025 Keyframe Pipeline - Modulare Video-Analyse</p>
+                <div class="footer-links">
+                    <a href="#" onclick="showAbout()">Über</a>
+                    <a href="#" onclick="showHelp()">Hilfe</a>
+                    <a href="#" onclick="showSettings()">Einstellungen</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Frame-Preview Modal -->
+    <div id="frame-preview-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFramePreview()">&times;</span>
+            <img id="frame-preview-image" src="" alt="Frame">
+            <div class="frame-info">
+                <p>Frame: <span id="frame-number"></span></p>
+                <p>Status: <span id="frame-status"></span></p>
+                <div id="frame-subfilters"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/frontend/components/PipelineBuilder.js?v=20250112f"></script>
+    <script src="/static/frontend/components/FilterList.js?v=20250112f"></script>
+    <script src="/static/frontend/components/BlockConfigModal.js?v=20250112f"></script>
+    
+    <!-- Main Application Script -->
+    <script>
+        // Globale Variablen
+        let pipelineBuilder = null;
+        let isRunning = false;
+        let startTime = null;
+        let runtimeInterval = null;
+        let statusUpdateInterval = null;
+
+        // Einheitliches Logging-System für Frontend - FRÜH INITIALISIEREN
+        const Logger = {
+            levels: { ERROR: 0, WARN: 1, INFO: 2, DEBUG: 3 },
+            currentLevel: 3, // DEBUG - kann auf 2 (INFO) für Produktion gesetzt werden
+            
+            log(level, category, message, data = null) {
+                if (this.levels[level] <= this.currentLevel) {
+                    const timestamp = new Date().toISOString();
+                    const prefix = `[${timestamp}] [${level}] [${category}]`;
+                    
+                    if (data) {
+                        console.log(`${prefix} ${message}`, data);
+                    } else {
+                        console.log(`${prefix} ${message}`);
+                    }
+                }
+            },
+            
+            error: function(category, message, data) { return this.log('ERROR', category, message, data); },
+            warn: function(category, message, data) { return this.log('WARN', category, message, data); },
+            info: function(category, message, data) { return this.log('INFO', category, message, data); },
+            debug: function(category, message, data) { return this.log('DEBUG', category, message, data); }
+        };
+        
+        // Globale Logger-Instanz verfügbar machen
+        window.Logger = Logger;
+        
+        // Fallback-Funktion für Logger-Aufrufe
+        function safeLoggerCall(level, category, message, data) {
+            if (window.Logger && window.Logger[level]) {
+                window.Logger[level](category, message, data);
+            } else {
+                // Fallback auf console.log
+                console.log(`[FALLBACK] [${level}] [${category}] ${message}`, data || '');
+            }
+        }
+        
+        // Test-Funktion für Logger
+        function testLogger() {
+            if (window.Logger) {
+                window.Logger.info('LOGGER_TEST', 'Logger funktioniert korrekt', {
+                    test: true,
+                    timestamp: new Date().toISOString()
+                });
+                return true;
+            } else {
+                console.error('Logger ist nicht verfügbar!');
+                return false;
+            }
+        }
+
+        // Initialisierung
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            // Teste Logger-Funktionalität
+            testLogger();
+            
+            // Logger ist bereits verfügbar
+            if (window.Logger) {
+                window.Logger.info('APP_INIT', 'App-Initialisierung gestartet', {
+                    timestamp: new Date().toISOString()
+                });
+            }
+            
+            // Initialisiere Komponenten
+            pipelineBuilder = new PipelineBuilder('pipeline-builder-container');
+            
+            // Setze globale Referenzen
+            window.pipelineBuilder = pipelineBuilder;
+            
+            // Lade gespeicherten Tab
+            loadActiveTab();
+            
+            // Lade initiale Daten
+            loadInitialData();
+            
+            console.log('App erfolgreich initialisiert');
+        }
+
+        async function loadInitialData() {
+            try {
+                // Bereinige alte Sessions (behalte nur die neueste)
+                try {
+                    await fetch('/api/sessions/cleanup?keep_latest=1', { method: 'POST' });
+                } catch (e) {
+                    console.warn('Session-Cleanup fehlgeschlagen (nicht kritisch):', e);
+                }
+                
+                // Lade Pipeline-Konfiguration
+                await pipelineBuilder.loadPipelineFromServer();
+                
+                
+                console.log('Initiale Daten geladen');
+            } catch (error) {
+                console.error('Fehler beim Laden der initialen Daten:', error);
+            }
+        }
+
+        // Pipeline-Funktionen
+        async function sendPipelineToServer() {
+            // Öffne einfach das Konfigurations-Popup; Senden erfolgt im Modal
+            if (!window.pipelineBuilder) {
+                showNotification('PipelineBuilder nicht verfügbar', 'error');
+                return;
+            }
+            const currentConfig = window.pipelineBuilder.getPipelineData();
+            showPipelineConfigurationModal(currentConfig);
+        }
+
+        function loadStandardPipeline() {
+            try {
+                if (!window.pipelineBuilder) {
+                    showNotification('PipelineBuilder nicht verfügbar', 'error');
+                    return;
+                }
+                
+                window.pipelineBuilder.createStandardPipeline();
+                updatePipelineReadyStatus(false); // Reset Ready-Status
+                showNotification('Standard-Pipeline geladen', 'success');
+            } catch (error) {
+                console.error('Fehler beim Laden der Standard-Pipeline:', error);
+                showNotification('Fehler beim Laden: ' + error.message, 'error');
+            }
+        }
+
+        async function loadPresetFromFile() {
+            // Modal mit zwei Optionen: Projektordner-Liste ODER Dateisystem
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-content modal-large">
+                    <div class="modal-header"><h3>📁 Pipeline-Preset laden</h3></div>
+                    <div class="modal-body" id="load-body">
+                        <div class="field-help">Wähle Quelle:</div>
+                        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                            <button class="btn btn-primary" id="btn-load-from-project">Aus Projektordner (presets/)</button>
+                            <button class="btn btn-secondary" id="btn-open-folder">Ordner öffnen</button>
+                            <button class="btn btn-info" id="btn-load-from-fs">Vom Dateisystem (Explorer)</button>
+                        </div>
+                        <div id="project-presets" style="margin-top:16px;"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">Schließen</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(modal);
+            modal.addEventListener('click', (e)=>{ if(e.target===modal) modal.remove(); });
+
+            const listDiv = modal.querySelector('#project-presets');
+            const loadFromProject = async () => {
+                listDiv.innerHTML = '<div class="field-help">Lade Presets...</div>';
+                try {
+                    const resp = await fetch('/api/pipeline/presets/list');
+                    const data = await resp.json();
+                    const presets = (data && Array.isArray(data.presets)) ? data.presets : [];
+                    if (presets.length === 0) { listDiv.innerHTML = '<div class="alert">Keine Presets gefunden.</div>'; return; }
+                    listDiv.innerHTML = presets.map(p=>`
+                        <div class="config-block" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                            <div>
+                                <div><strong>${p.name||'Unbenannt'}</strong></div>
+                                <div class="field-help">Blöcke: ${p.block_count??'-'} · ${p.created_at||''}</div>
+                            </div>
+                            <div><button class="btn btn-primary" data-file="${p.filename}">Laden</button></div>
+                        </div>`).join('');
+                    listDiv.querySelectorAll('button[data-file]').forEach(btn=>{
+                        btn.addEventListener('click', async ()=>{
+                            const file = btn.getAttribute('data-file');
+                            btn.disabled = true; btn.textContent='⏳';
+                            try {
+                                const res = await fetch(`/api/pipeline/presets/load/${file}`, { method:'POST' });
+                                const out = await res.json().catch(()=>({}));
+                                if(!res.ok) throw new Error(out.detail||'Fehler beim Laden');
+                                showNotification(out.message||'Preset geladen','success');
+                                if (window.pipelineBuilder?.loadPipelineFromServer) await window.pipelineBuilder.loadPipelineFromServer();
+                                updatePipelineReadyStatus(true);
+                                modal.remove();
+                            } catch(err){ showNotification(err.message,'error'); }
+                            finally { btn.disabled=false; btn.textContent='Laden'; }
+                        });
+                    });
+                } catch(err){ listDiv.innerHTML = '<div class="alert alert-error">Fehler beim Laden</div>'; }
+            };
+
+            modal.querySelector('#btn-load-from-project').addEventListener('click', loadFromProject);
+            modal.querySelector('#btn-open-folder').addEventListener('click', async ()=>{
+                await fetch('/api/pipeline/presets/folder');
+            });
+            modal.querySelector('#btn-load-from-fs').addEventListener('click', async ()=>{
+                try {
+                    if (window.showOpenFilePicker) {
+                        const [handle] = await window.showOpenFilePicker({
+                            types: [{ description: 'Pipeline Presets', accept: { 'application/json': ['.json'] } }],
+                            excludeAcceptAllOption: false, multiple: false
+                        });
+                        const file = await handle.getFile();
+                        const preset = JSON.parse(await file.text());
+                        const res = await fetch('/api/pipeline/import', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(preset) });
+                        const out = await res.json().catch(()=>({}));
+                        if(!res.ok) throw new Error(out.detail||'Fehler beim Import');
+                        showNotification('Preset geladen','success');
+                        if (window.pipelineBuilder?.loadPipelineFromServer) await window.pipelineBuilder.loadPipelineFromServer();
+                        updatePipelineReadyStatus(true);
+                        modal.remove();
+                    } else {
+                        const input = document.createElement('input');
+                        input.type='file'; input.accept='application/json';
+                        input.onchange = async ()=>{
+                            const file = input.files && input.files[0]; if(!file) return;
+                            const preset = JSON.parse(await file.text());
+                            const res = await fetch('/api/pipeline/import', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(preset) });
+                            const out = await res.json().catch(()=>({}));
+                            if(!res.ok) { showNotification(out.detail||'Fehler beim Import','error'); return; }
+                            showNotification('Preset geladen','success');
+                            if (window.pipelineBuilder?.loadPipelineFromServer) await window.pipelineBuilder.loadPipelineFromServer();
+                            updatePipelineReadyStatus(true);
+                            modal.remove();
+                        };
+                        input.click();
+                    }
+                } catch(err){ showNotification(err.message,'error'); }
+            });
+        }
+
+        async function savePipelinePreset() {
+            try {
+                if (!window.pipelineBuilder) {
+                    showNotification('PipelineBuilder nicht verfügbar', 'error');
+                    return;
+                }
+
+                // Frage nach Preset-Name und Beschreibung
+                const name = prompt('Preset-Name:');
+                if (!name || name.trim() === '') {
+                    showNotification('Preset-Name ist erforderlich', 'warning');
+                    return;
+                }
+                
+                const description = prompt('Beschreibung (optional):') || '';
+                
+                // Hole aktuelle Pipeline-Konfiguration
+                const pipelineData = window.pipelineBuilder.getPipelineData();
+                
+                // Erzeuge JSON lokal
+                // optionalen Dateinamen abfragen (Speichern unter)
+                const defaultFile = (name.trim().replace(/\s+/g,'_').toLowerCase() || 'pipeline') + '.json';
+                const filename = prompt('Dateiname (.json):', defaultFile) || defaultFile;
+
+                const presetPayload = {
+                    name: name.trim(),
+                    description: description.trim(),
+                    blocks: pipelineData.blocks,
+                    metadata: pipelineData.metadata,
+                    filename: filename.trim()
+                };
+
+                // Immer im Projektordner (presets/) speichern und Explorer öffnen
+                const response = await fetch('/api/pipeline/presets/save', {
+                    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(presetPayload)
+                });
+                const out = await response.json().catch(()=>({}));
+                if (!response.ok) throw new Error(out.detail||'Fehler beim Speichern');
+                // Öffne Explorer im Presets-Ordner (Windows/Mac/Linux unterstützt)
+                try {
+                    const target = (out && out.filepath) ? ('?path=' + encodeURIComponent(out.filepath)) : '';
+                    const openRes = await fetch('/api/pipeline/presets/folder' + target);
+                    if (!openRes.ok) {
+                        const openOut = await openRes.json().catch(()=>({}));
+                        console.warn('Presets-Ordner konnte nicht geöffnet werden', openOut);
+                        showNotification('Preset gespeichert. Ordner konnte nicht geöffnet werden.', 'warning');
+                    } else {
+                        showNotification(out.message||'Preset gespeichert – Ordner geöffnet', 'success');
+                    }
+                } catch (e) {
+                    console.warn('Fehler beim Öffnen des Presets-Ordners', e);
+                    showNotification('Preset gespeichert. Bitte Ordner manuell öffnen: presets/', 'warning');
+                }
+                
+            } catch (error) {
+                console.error('Fehler beim Speichern des Presets:', error);
+                showNotification('Fehler beim Speichern: ' + error.message, 'error');
+            }
+        }
+
+        function updatePipelineReadyStatus(isReady) {
+            const readyBtn = document.getElementById('pipeline-ready-btn');
+            if (!readyBtn) return;
+            
+            if (isReady) {
+                readyBtn.className = 'btn btn-success';
+                readyBtn.textContent = '✅ Pipeline Ready';
+                readyBtn.disabled = true;
+            } else {
+                readyBtn.className = 'btn btn-danger';
+                readyBtn.textContent = '❌ Nicht Ready';
+                readyBtn.disabled = true;
+            }
+        }
+
+
+        function generatePipelineConfigSummary(blocks) {
+            // Erzeuge eine menschenlesbare Flow-Zeile in der exakten Reihenfolge
+            const enabledBlocks = (blocks || []).filter(block => block.enabled !== false);
+            const blockTypes = enabledBlocks.map(block => {
+                switch (block.type) {
+                    case 'import': return 'Import';
+                    case 'source': return 'Source';
+                    case 'downscale': return 'Downscale';
+                    case 'analysis_limit': return 'Analysis Limit';
+                    case 'filter': return 'Triage Filter';
+                    case 'ai': return 'AI Analyse';
+                    case 'export': return 'Export';
+                    default: return block.type;
+                }
+            });
+            return blockTypes.join(' → ');
+        }
+        
+        function generateActiveFiltersSummary(blocks) {
+            const activeFilters = [];
+            
+            blocks.forEach(block => {
+                if (block.enabled !== false) {
+                    switch (block.type) {
+                        case 'filter':
+                            if (block.config && block.config.filters) {
+                                const enabledFilters = block.config.filters.filter(f => f.enabled !== false);
+                                if (enabledFilters.length > 0) {
+                                    activeFilters.push({
+                                        type: 'Triage-Filter',
+                                        name: block.name,
+                                        filters: enabledFilters.map(f => f.name)
+                                    });
+                                }
+                            }
+                            break;
+                        case 'ai':
+                            activeFilters.push({
+                                type: 'AI-Filter',
+                                name: block.name,
+                                model: block.config?.model_type || 'Standard'
+                            });
+                            break;
+                    }
+                }
+            });
+            
+            return activeFilters;
+        }
+        
+        function showDetailedPipelineModal(configSummary, activeFilters) {
+            // Erstelle Modal HTML
+            const modalHTML = `
+                <div id="pipeline-config-modal" class="modal-overlay" style="display: flex;">
+                    <div class="modal-content" style="max-width: 600px; width: 90%;">
+                        <div class="modal-header">
+                            <h3>🔧 Pipeline-Konfiguration</h3>
+                            <button class="modal-close" onclick="closePipelineModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="pipeline-summary-section">
+                                <h4>📋 Pipeline-Ablauf</h4>
+                                <div class="pipeline-flow">
+                                    ${configSummary}
+                                </div>
+                            </div>
+                            
+                            <div class="active-filters-section">
+                                <h4>🎯 Aktive Filter</h4>
+                                ${activeFilters.length > 0 ? 
+                                    activeFilters.map(filter => `
+                                        <div class="filter-summary-card">
+                                            <div class="filter-type">${filter.type}</div>
+                                            <div class="filter-name">${filter.name}</div>
+                                            ${filter.filters ? `
+                                                <div class="sub-filters">
+                                                    ${filter.filters.map(subFilter => `
+                                                        <span class="sub-filter-badge">${subFilter}</span>
+                                                    `).join('')}
+                                                </div>
+                                            ` : ''}
+                                            ${filter.model ? `
+                                                <div class="model-info">Modell: ${filter.model}</div>
+                                            ` : ''}
+                                        </div>
+                                    `).join('') :
+                                    '<div class="no-filters">Keine aktiven Filter konfiguriert</div>'
+                                }
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" onclick="closePipelineModal()">Schließen</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Füge Modal zum DOM hinzu
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+        
+        function closePipelineModal() {
+            const modal = document.getElementById('pipeline-config-modal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        async function startPipeline() {
+            if (isRunning) {
+                showNotification('Pipeline läuft bereits', 'warning');
+                return;
+            }
+
+            try {
+                // Validiere Pipeline
+                const response = await fetch('/api/pipeline/validate');
+                const validation = await response.json();
+                
+                if (!validation.valid) {
+                    const errorMessage = validation.errors && validation.errors.length > 0 
+                        ? validation.errors.join(', ') 
+                        : 'Unbekannter Validierungsfehler';
+                    
+                    // Spezielle Behandlung für Video-Quellen-Fehler
+                    if (errorMessage.includes('Keine Video-Quelle')) {
+                        showVideoSourceModal();
+                        return;
+                    }
+                    
+                    showNotification('Pipeline-Konfiguration ungültig: ' + errorMessage, 'error');
+                    return;
+                }
+
+                // Prüfe auf Video-Quellen-Warnungen
+                if (validation.warnings && validation.warnings.some(w => 
+                    w.includes('Kein Import- oder Source-Block'))) {
+                    showVideoSourceModal();
+                    return;
+                }
+
+                // Starte Pipeline
+                const startResponse = await fetch('/api/pipeline/start', {
+                    method: 'POST'
+                });
+
+                if (startResponse.ok) {
+                    const result = await startResponse.json();
+                    isRunning = true;
+                    startTime = Date.now();
+                    startRuntimeTimer();
+                    startStatusUpdates();
+                    updateStatus('running');
+                    
+                    // Verwende Server-Antwort für die Nachricht
+                    const message = result.message || 'Pipeline gestartet';
+                    showNotification(message, 'success');
+                    
+                    // Zeige Session-ID und Video-Pfad falls vorhanden
+                    if (result.session_id) {
+                        console.log('Pipeline Session ID:', result.session_id);
+                    }
+                    if (result.video_path) {
+                        console.log('Video-Quelle:', result.video_path);
+                    }
+                } else {
+                    const errorData = await startResponse.json().catch(() => ({}));
+                    const errorMessage = errorData.detail || 'Fehler beim Starten der Pipeline';
+                    
+                    // Spezielle Behandlung für Video-Quellen-Fehler
+                    if (errorMessage.includes('Keine Video-Quelle')) {
+                        showVideoSourceModal();
+                        return;
+                    }
+                    
+                    throw new Error(errorMessage);
+                }
+            } catch (error) {
+                console.error('Fehler beim Starten der Pipeline:', error);
+                showNotification('Fehler beim Starten: ' + error.message, 'error');
+            }
+        }
+
+        async function stopPipeline() {
+            if (!isRunning) {
+                showNotification('Pipeline läuft nicht', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/pipeline/stop', {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    isRunning = false;
+                    stopRuntimeTimer();
+                    stopStatusUpdates();
+                    updateStatus('stopped');
+                    resetPauseButton(); // Reset pause button state
+                    
+                    // Verwende Server-Antwort für die Nachricht
+                    const message = result.message || 'Pipeline gestoppt';
+                    showNotification(message, 'success');
+                } else {
+                    const errorData = await response.json().catch(() => ({}));
+                    const errorMessage = errorData.detail || 'Fehler beim Stoppen der Pipeline';
+                    throw new Error(errorMessage);
+                }
+            } catch (error) {
+                console.error('Fehler beim Stoppen der Pipeline:', error);
+                showNotification('Fehler beim Stoppen: ' + error.message, 'error');
+            }
+        }
+        
+        async function togglePauseResume() {
+            const button = document.getElementById('pause-resume-btn');
+            const isPaused = button.textContent.includes('Fortfahren');
+            
+            if (!isRunning && !isPaused) {
+                showNotification('Pipeline läuft nicht', 'warning');
+                return;
+            }
+            
+            try {
+                const endpoint = isPaused ? '/api/pipeline/resume' : '/api/pipeline/pause';
+                const response = await fetch(endpoint, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const message = data.message || (isPaused ? 'Pipeline fortgesetzt' : 'Pipeline pausiert');
+                    showNotification(message, 'success');
+                    
+                    // Toggle button text and icon
+                    if (isPaused) {
+                        button.innerHTML = '⏸️ Pausieren';
+                        button.className = 'btn btn-warning';
+                        updateStatus('running');
+                    } else {
+                        button.innerHTML = '▶️ Fortfahren';
+                        button.className = 'btn btn-success';
+                        updateStatus('paused');
+                    }
+                } else {
+                    const errorData = await response.json().catch(() => ({}));
+                    const errorMessage = errorData.detail || `Fehler beim ${isPaused ? 'Fortsetzen' : 'Pausieren'} der Pipeline`;
+                    throw new Error(errorMessage);
+                }
+            } catch (error) {
+                console.error(`Fehler beim ${isPaused ? 'Fortsetzen' : 'Pausieren'} der Pipeline:`, error);
+                showNotification(`Fehler beim ${isPaused ? 'Fortsetzen' : 'Pausieren'}: ` + error.message, 'error');
+            }
+        }
+        
+        function resetPauseButton() {
+            const button = document.getElementById('pause-resume-btn');
+            button.innerHTML = '⏸️ Pausieren';
+            button.className = 'btn btn-warning';
+        }
+
+        function startStatusUpdates() {
+            // Aktualisiere Status alle 500ms
+            statusUpdateInterval = setInterval(async () => {
+                try {
+                    const response = await fetch('/api/pipeline/status');
+                    if (response.ok) {
+                        const status = await response.json();
+                        updatePipelineStatus(status);
+                        
+                        // Stoppe Updates wenn Pipeline beendet ist
+                        if (!status.running && isRunning) {
+                            isRunning = false;
+                            stopRuntimeTimer();
+                            stopStatusUpdates();
+                            updateStatus('completed');
+                            showNotification('Pipeline abgeschlossen!', 'success');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Fehler beim Abrufen des Pipeline-Status:', error);
+                }
+            }, 500);
+        }
+
+        function stopStatusUpdates() {
+            if (statusUpdateInterval) {
+                clearInterval(statusUpdateInterval);
+                statusUpdateInterval = null;
+            }
+        }
+
+        function updatePipelineStatus(status) {
+            // Speichere Status global für Frame-Preview
+            window.currentPipelineStatus = status;
+            
+            // Aktualisiere Header-Status-Anzeige
+            updateHeaderStatus(status);
+            
+            // Speichere Session-ID im Status-Element
+            const statusElement = document.getElementById('pipeline-status');
+            if (statusElement) {
+                statusElement.dataset.sessionId = status.session_id || 'unknown';
+            }
+            
+            // Aktualisiere verarbeitete Frames
+            const processedFramesElement = document.getElementById('processed-frames');
+            if (processedFramesElement) {
+                processedFramesElement.textContent = status.processed_frames || 0;
+            }
+
+            // Aktualisiere behaltene Frames (Frames die die gesamte Pipeline durchlaufen haben)
+            const keptFramesElement = document.getElementById('kept-frames');
+            if (keptFramesElement) {
+                let totalAccepted = 0;
+                if (status.filter_metrics && status.filter_order && status.filter_order.length > 0) {
+                    // Nimm die accepted_frames des letzten Filters in der Pipeline-Reihenfolge
+                    // (das sind die Frames, die alle Filter passiert haben)
+                    const lastFilterId = status.filter_order[status.filter_order.length - 1];
+                    const lastFilterMetrics = status.filter_metrics[lastFilterId];
+                    if (lastFilterMetrics && lastFilterMetrics.frames_accepted !== undefined) {
+                        totalAccepted = lastFilterMetrics.frames_accepted;
+                    }
+                } else if (status.filter_metrics && Object.keys(status.filter_metrics).length > 0) {
+                    // Fallback: Nimm den letzten Filter aus den Metriken
+                    const lastFilter = Object.values(status.filter_metrics).pop();
+                    totalAccepted = lastFilter.frames_accepted || 0;
+                }
+                keptFramesElement.textContent = totalAccepted;
+            }
+
+            // Aktualisiere FPS
+            const fpsElement = document.getElementById('current-fps');
+            if (fpsElement) {
+                fpsElement.textContent = (status.fps || 0).toFixed(1);
+            }
+
+            // Aktueller Block wird nicht mehr angezeigt
+
+            // Aktualisiere Verarbeitungsdetails im Status-Tab
+            updateProcessingDetails(status);
+
+            // Subfilter-Übersicht wird nicht mehr benötigt (ersetzt durch aktive Filter aus Config)
+
+            // Aktualisiere Ergebnisse Tab mit verarbeiteten Frames
+            updateResultsTab(status);
+        }
+
+        function updateProcessingDetails(status) {
+            const processingDetailsContainer = document.getElementById('processing-details');
+            if (!processingDetailsContainer) return;
+
+            // Lade aktive Filter aus Pipeline-Configuration
+            fetch('/api/pipeline/config')
+                .then(response => response.json())
+                .then(config => {
+                    const activeFilters = [];
+                    if (config.blocks) {
+                        config.blocks.forEach(block => {
+                            if (!block.enabled) return;
+                            
+                            if (block.type === 'filter' && block.config && block.config.filters) {
+                                const enabledFilters = block.config.filters.filter(f => f.enabled !== false);
+                                enabledFilters.forEach(filter => {
+                                    const filterName = filter.name || filter.type || 'Unknown';
+                                    const threshold = filter.threshold || filter.threshold_min || filter.threshold_max || 'N/A';
+                                    activeFilters.push({
+                                        name: filterName,
+                                        threshold: threshold,
+                                        type: 'Triage-Filter'
+                                    });
+                                });
+                            } else if (block.type === 'ai') {
+                                const modelType = block.config?.model_type || 'Standard';
+                                const threshold = block.config?.threshold || 'N/A';
+                                activeFilters.push({
+                                    name: `AI-Filter (${modelType})`,
+                                    threshold: threshold,
+                                    type: 'AI-Filter'
+                                });
+                            }
+                        });
+                    }
+                    
+                    processingDetailsContainer.innerHTML = `
+                        <div class="processing-details-section">
+                            <h4>📊 Verarbeitungsdetails</h4>
+                            <div class="processing-details-grid">
+                                <div class="detail-card session-id-card">
+                                    <div class="detail-icon">🆔</div>
+                                    <div class="detail-title">Session ID</div>
+                                    <div class="detail-value session-id-value">${status.session_id || 'Keine'}</div>
+                                    <div class="detail-description">Aktuelle Session</div>
+                                </div>
+                                <div class="detail-card full-width">
+                                    <div class="detail-icon">🔧</div>
+                                    <div class="detail-title">Aktive Filter der Pipeline</div>
+                                    <div class="active-filters-overview" id="active-filters-overview">
+                                        ${activeFilters.length > 0 ? 
+                                            activeFilters.map(filter => `
+                                                <div class="active-filter-item">
+                                                    <span class="filter-name">${filter.name}</span>
+                                                    <span class="filter-threshold">Threshold: ${typeof filter.threshold === 'number' ? filter.threshold.toFixed(2) : filter.threshold}</span>
+                                                </div>
+                                            `).join('') :
+                                            '<div class="no-filters">Keine aktiven Filter</div>'
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    console.error('Fehler beim Laden der Pipeline-Konfiguration:', error);
+                    // Fallback: Zeige alte Struktur ohne aktive Filter
+                    processingDetailsContainer.innerHTML = `
+                        <div class="processing-details-section">
+                            <h4>📊 Verarbeitungsdetails</h4>
+                            <div class="processing-details-grid">
+                                <div class="detail-card session-id-card">
+                                    <div class="detail-icon">🆔</div>
+                                    <div class="detail-title">Session ID</div>
+                                    <div class="detail-value session-id-value">${status.session_id || 'Keine'}</div>
+                                    <div class="detail-description">Aktuelle Session</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+        }
+
+        function updateResultsTab(status) {
+            const resultsGrid = document.getElementById('results-grid');
+            if (!resultsGrid) return;
+
+            const processedFrames = status.processed_frames || 0;
+            const filterMetrics = status.filter_metrics || {};
+            const filterOrder = status.filter_order || Object.keys(filterMetrics || {});
+
+            if (processedFrames > 0) {
+                // Zeige nur Filter-Analyse (ohne Verarbeitete Frames Box und Verarbeitungsdetails)
+                resultsGrid.innerHTML = `
+                    ${Object.keys(filterMetrics).length > 0 ? generateFilterAnalysisHTML(filterMetrics, filterOrder) : ''}
+                `;
+            } else {
+                // Zeige leeren Zustand
+                resultsGrid.innerHTML = `
+                    <div class="empty-results">
+                        <div class="empty-icon">📷</div>
+                        <div class="empty-text">Keine Ergebnisse</div>
+                        <div class="empty-description">Starten Sie die Pipeline, um Frames zu analysieren</div>
+                    </div>
+                `;
+            }
+        }
+
+        function generateFilterAnalysisHTML(filterMetrics, filterOrder) {
+            let html = '<div class="filter-analysis-section">';
+            
+            // Neue detaillierte Filter-Tabelle (ohne eigenen Titel)
+            html += generateDetailedFilterTable(filterMetrics, filterOrder);
+            
+            // 5-Frame-Analyse für jeden Filter hinzufügen
+            html += generateFrameAnalysisSections(filterMetrics, filterOrder);
+            
+            html += '</div>';
+            return html;
+        }
+        
+        function generateFrameAnalysisSections(filterMetrics, filterOrder) {
+            let html = '';
+            
+            const order = Array.isArray(filterOrder) && filterOrder.length ? filterOrder : Object.keys(filterMetrics);
+            order.forEach(fid => {
+                const metrics = filterMetrics[fid];
+                if (!metrics) return;
+                if (metrics.frames_processed > 0) {
+                    // AI-Filter bekommen eine Frame-Analyse
+                    if (metrics.filter_type === 'ai' && metrics.analysis_frames) {
+                        html += generateSingleFilterFrameAnalysis(metrics);
+                    }
+                    
+                    // Sub-Filter bekommen ihre eigene Frame-Analyse
+                    if (metrics.sub_filter_stats && Object.keys(metrics.sub_filter_stats).length > 0) {
+                        console.log('Processing sub-filters for:', metrics.filter_name, 'Sub-filters:', Object.keys(metrics.sub_filter_stats));
+                        const mapping = createFilterIdMapping();
+                        const mapKey = (metrics.filter_name || '').toLowerCase().replace(/\s+/g, '-');
+                        const realFilterId = mapping[mapKey] || metrics.filter_id;
+                        Object.entries(metrics.sub_filter_stats).forEach(([subFilterName, subStats]) => {
+                            console.log('Sub-filter Frame-Analyse:', subFilterName, 'frame_data:', subStats.frame_data, 'total_count:', subStats.total_count);
+                            if (subStats && subStats.total_count > 0) {
+                                html += generateSubFilterFrameAnalysis(subFilterName, subStats, metrics.filter_name, 5, realFilterId);
+                            }
+                        });
+                    }
+                }
+            });
+            
+            return html;
+        }
+
+        function generateSingleFilterFrameAnalysis(metrics) {
+            const analysisFrames = metrics.analysis_frames;
+            if (!analysisFrames) return '';
+            
+            let html = `
+                <div class="frame-analysis-section">
+                    <h5>🔍 Frame-Analyse - ${metrics.filter_name}</h5>
+                    <div class="frame-analysis-grid">
+                        <div class="analysis-category">
+                            <h6>Top <span class="dyn-topn" data-cat="top">5</span> Werte (Max)</h6>
+                            <div class="frame-thumbnails">
+                                ${generateFrameThumbnails((analysisFrames.top||[]).slice().sort((a,b)=>(b.value??0)-(a.value??0)), metrics.session_id, metrics.filter_id)}
+                            </div>
+                        </div>
+                        <div class="analysis-category">
+                            <h6>Bottom <span class="dyn-topn" data-cat="bottom">5</span> Werte (Min)</h6>
+                            <div class="frame-thumbnails">
+                                ${generateFrameThumbnails((analysisFrames.bottom||[]).slice().sort((a,b)=>(a.value??0)-(b.value??0)), metrics.session_id, metrics.filter_id)}
+                            </div>
+                        </div>
+                        <div class="analysis-category">
+                            <h6>Median <span class="dyn-topn" data-cat="median">5</span> Werte</h6>
+                            <div class="frame-thumbnails">
+                                ${generateFrameThumbnails(analysisFrames.median, metrics.session_id, metrics.filter_id)}
+                            </div>
+                        </div>
+                        <div class="analysis-category">
+                            <h6>Mean <span class="dyn-topn" data-cat="mean">5</span> Werte</h6>
+                            <div class="frame-thumbnails">
+                                ${generateFrameThumbnails(analysisFrames.mean, metrics.session_id, metrics.filter_id)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+        
+        function generateSubFilterFrameAnalysis(subFilterName, subStats, parentFilterName, frameCount = 5, overrideFilterId = null) {
+            const frameData = subStats.frame_data || [];
+            
+            // Berechne Top X, Bottom X, Median und Mean Frames
+            let topFrames = [], bottomFrames = [], medianFrames = [], meanFrames = [];
+            
+            if (frameData.length > 0) {
+                const sortedFrames = [...frameData].sort((a, b) => a.value - b.value);
+                topFrames = sortedFrames.slice(-frameCount).reverse(); // Top X (höchste Werte)
+                bottomFrames = sortedFrames.slice(0, frameCount); // Bottom X (niedrigste Werte)
+                
+                // Median-Bereich
+                const medianValue = sortedFrames[Math.floor(sortedFrames.length / 2)].value;
+                medianFrames = [...frameData]
+                    .sort((a, b) => Math.abs(a.value - medianValue) - Math.abs(b.value - medianValue))
+                    .slice(0, frameCount);
+                
+                // Mean-Bereich
+                const meanValue = frameData.reduce((sum, f) => sum + f.value, 0) / frameData.length;
+                meanFrames = [...frameData]
+                    .sort((a, b) => Math.abs(a.value - meanValue) - Math.abs(b.value - meanValue))
+                    .slice(0, frameCount);
+            }
+            
+            // Verwende die aktuelle Session-ID und echte Filter-ID
+            const currentSessionId = getCurrentSessionId();
+            const currentFilterId = overrideFilterId || getCurrentFilterId(); // Verwende echte Backend-Filter-ID oder Override
+            
+            let html = `
+                <div class="frame-analysis-section sub-filter-analysis" data-sub-filter="${subFilterName}" data-parent-filter="${parentFilterName}">
+                    <div class="frame-analysis-header">
+                        <h5>🔍 Frame-Analyse - ${subFilterName} (Sub-Filter von ${parentFilterName})</h5>
+                        <div class="frame-analysis-controls">
+                            <div class="frame-count-input">
+                                <label for="frame-count-${subFilterName}">Anzahl Frames:</label>
+                                <input type="number" id="frame-count-${subFilterName}" value="${frameCount}" min="1" max="20">
+                                <button class="btn btn-primary btn-sm" onclick="updateFrameAnalysis('${subFilterName}', '${parentFilterName}')">
+                                    Bestätigen
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="frame-analysis-grid">
+                        <div class="analysis-category">
+                            <div class="category-header">
+                                <h6>Top ${frameCount} Werte (Max)</h6>
+                                <div class="export-controls">
+                                    <label class="export-toggle">
+                                        <input type="checkbox" id="export-top-${subFilterName}" checked>
+                                        <span class="toggle-text">Export</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="frame-thumbnails">
+                                ${generateFrameThumbnails(topFrames, currentSessionId, currentFilterId)}
+                            </div>
+                        </div>
+                        <div class="analysis-category">
+                            <div class="category-header">
+                                <h6>Bottom ${frameCount} Werte (Min)</h6>
+                                <div class="export-controls">
+                                    <label class="export-toggle">
+                                        <input type="checkbox" id="export-bottom-${subFilterName}" checked>
+                                        <span class="toggle-text">Export</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="frame-thumbnails">
+                                ${generateFrameThumbnails(bottomFrames, currentSessionId, currentFilterId)}
+                            </div>
+                        </div>
+                        <div class="analysis-category">
+                            <div class="category-header">
+                                <h6>Median-Bereich</h6>
+                                <div class="export-controls">
+                                    <label class="export-toggle">
+                                        <input type="checkbox" id="export-median-${subFilterName}" checked>
+                                        <span class="toggle-text">Export</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="frame-thumbnails">
+                                ${generateFrameThumbnails(medianFrames, currentSessionId, currentFilterId)}
+                            </div>
+                        </div>
+                        <div class="analysis-category">
+                            <div class="category-header">
+                                <h6>Mean-Bereich</h6>
+                                <div class="export-controls">
+                                    <label class="export-toggle">
+                                        <input type="checkbox" id="export-mean-${subFilterName}" checked>
+                                        <span class="toggle-text">Export</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="frame-thumbnails">
+                                ${generateFrameThumbnails(meanFrames, currentSessionId, currentFilterId)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+        
+        function generateFrameThumbnails(frames, sessionId, filterId) {
+            if (!frames || frames.length === 0) {
+                return '<div class="no-frames">Keine Frames verfügbar</div>';
+            }
+            
+            // Sortierung und Anzeige nach Wert klarstellen:
+            // - Top wird absteigend nach value gezeigt, Bottom aufsteigend
+            const byValueDesc = [...frames].sort((a,b)=> (b.value??0) - (a.value??0));
+            const byValueAsc = [...frames].sort((a,b)=> (a.value??0) - (b.value??0));
+            let framesToRender = frames;
+            const parentHeader = document.currentScript ? null : null; // Platzhalter, Logik unten wählt anhand Category
+            // Wenn der Aufrufer die Kategorie im umgebenden Header gesetzt hat, nutze die passende Sortierung.
+            // Da wir den Kontext hier nicht sicher erkennen, wird die endgültige Sortierung in den Aufrufstellen gesetzt.
+            // Standard: benutze Originalreihenfolge aus Backend (bereits passend).
+            return generateFrameThumbnailsWithImages(framesToRender, sessionId, filterId);
+        }
+
+        function generateDetailedFilterTable(filterMetrics, filterOrder) {
+            console.log('Filter Metrics Debug:', filterMetrics); // Debug-Log
+            
+            let html = `
+                <div class="detailed-filter-table-section">
+                    <h5>📊 Detaillierte Filter-Analyse</h5>
+                    <div class="detailed-filter-table-container">
+                        <table class="detailed-filter-table">
+                            <thead>
+                                <tr>
+                                    <th>Filter/Model</th>
+                                    <th>⏱ Zeit (ms)</th>
+                                    <th>📊 Frame-Werte</th>
+                                    <th>📈 Statistik</th>
+                                    <th>💻 System</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+            
+            // Alle Filter in Pipeline-Reihenfolge durchgehen (Hauptfilter und Sub-Filter) - ohne Duplikate
+            const processedFilters = new Set();
+            const order = Array.isArray(filterOrder) && filterOrder.length ? filterOrder : Object.keys(filterMetrics);
+            order.forEach(fid => {
+                const metrics = filterMetrics[fid];
+                if (!metrics) return;
+                console.log('Processing metrics:', metrics.filter_name, 'Sub-filter stats:', metrics.sub_filter_stats); // Debug-Log
+                
+                // Prüfe ob Filter bereits verarbeitet wurde
+                if (processedFilters.has(metrics.filter_name)) {
+                    console.log('Filter bereits verarbeitet, überspringe:', metrics.filter_name);
+                    return;
+                }
+                
+                // Hauptfilter hinzufügen (auch wenn 0 Frames verarbeitet wurden, um Reihenfolge sichtbar zu machen)
+                html += generateFilterTableRow(metrics, false);
+                processedFilters.add(metrics.filter_name);
+                
+                // Sub-Filter hinzufügen (falls vorhanden)
+                if (metrics.sub_filter_stats && Object.keys(metrics.sub_filter_stats).length > 0) {
+                    console.log('Adding sub-filters for:', metrics.filter_name, Object.keys(metrics.sub_filter_stats)); // Debug-Log
+                    Object.entries(metrics.sub_filter_stats).forEach(([subFilterName, subStats]) => {
+                        console.log('Sub-filter:', subFilterName, 'Stats:', subStats); // Debug-Log
+                        if (subStats) {
+                            html += generateSubFilterTableRow(subFilterName, subStats, metrics.filter_name);
+                        }
+                    });
+                }
+            });
+            
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+        
+        function generateMiniTable(data, unit = '') {
+            if (!data || data.min === undefined) return 'N/A';
+            
+            return `
+                <table class="metric-mini-table">
+                    <tr>
+                        <td>${data.min.toFixed(1)}</td>
+                        <td>${data.max.toFixed(1)}</td>
+                        <td>${data.mean.toFixed(1)}</td>
+                        <td>${data.median ? data.median.toFixed(1) : 'N/A'}</td>
+                    </tr>
+                    <tr class="mini-table-labels">
+                        <td>Min</td>
+                        <td>Max</td>
+                        <td>Mean</td>
+                        <td>Med</td>
+                    </tr>
+                </table>
+            `;
+        }
+        
+        function generateFilterTableRow(metrics, isSubFilter = false) {
+            const filterName = metrics.filter_name || 'Unbekannt';
+            const framesProcessed = metrics.frames_processed || 0;
+            const framesAccepted = metrics.frames_accepted || 0;
+            const framesRejected = framesProcessed - framesAccepted;
+            const acceptanceRate = framesProcessed > 0 ? (framesAccepted / framesProcessed * 100).toFixed(1) : 0;
+            const rejectionRate = framesProcessed > 0 ? (framesRejected / framesProcessed * 100).toFixed(1) : 0;
+            
+            // Zeitwerte als Mini-Tabelle
+            const timeData = metrics.processing_time ? {
+                min: metrics.processing_time.min * 1000,
+                max: metrics.processing_time.max * 1000,
+                mean: metrics.processing_time.mean * 1000,
+                median: metrics.processing_time.median * 1000
+            } : null;
+            
+            // Frame-Werte als Mini-Tabelle
+            const frameValueData = metrics.frame_values ? {
+                min: metrics.frame_values.min,
+                max: metrics.frame_values.max,
+                mean: metrics.frame_values.mean,
+                median: metrics.frame_values.median !== undefined ? metrics.frame_values.median : null
+            } : null;
+            
+            // System-Werte
+            const meanCpu = metrics.system_usage && metrics.system_usage.cpu ? metrics.system_usage.cpu.mean.toFixed(1) : 'N/A';
+            const meanRam = metrics.system_usage && metrics.system_usage.ram ? metrics.system_usage.ram.mean.toFixed(1) : 'N/A';
+            
+            // Statistik-Anzeige
+            const statsDisplay = `
+                <div class="stats-compact">
+                    <div class="stat-item">
+                        <span class="stat-label">n:</span>
+                        <span class="stat-value">${framesProcessed}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label passed-label">✓:</span>
+                        <span class="stat-value passed-value">${framesAccepted}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label failed-label">✗:</span>
+                        <span class="stat-value failed-value">${framesRejected}</span>
+                    </div>
+                </div>
+            `;
+            
+            // System-Anzeige
+            const systemDisplay = `
+                <div class="system-compact">
+                    <div class="system-item">
+                        <span class="system-label">CPU:</span>
+                        <span class="system-value">${meanCpu}%</span>
+                    </div>
+                    <div class="system-item">
+                        <span class="system-label">RAM:</span>
+                        <span class="system-value">${meanRam}%</span>
+                    </div>
+                </div>
+            `;
+            
+            return `
+                <tr class="${isSubFilter ? 'sub-filter-row' : 'main-filter-row'}">
+                    <td class="filter-name-cell">
+                        <span title="${filterName}">${filterName}</span>
+                        ${isSubFilter ? '<span class="sub-filter-badge">Sub</span>' : ''}
+                    </td>
+                    <td class="metric-cell">${generateMiniTable(timeData, 'ms')}</td>
+                    <td class="metric-cell">${generateMiniTable(frameValueData)}</td>
+                    <td class="stats-cell">${statsDisplay}</td>
+                    <td class="system-cell">${systemDisplay}</td>
+                </tr>
+            `;
+        }
+        
+        function generateSubFilterTableRow(subFilterName, subStats, parentFilterName) {
+            const totalCount = subStats.total_count || subStats.frames_processed || 0;
+            const acceptedCount = subStats.accepted_count || subStats.frames_accepted || 0;
+            const rejectedCount = totalCount - acceptedCount;
+            
+            // Zeitwerte als Mini-Tabelle
+            const timeData = subStats.processing_time ? {
+                min: subStats.processing_time.min * 1000,
+                max: subStats.processing_time.max * 1000,
+                mean: subStats.processing_time.mean * 1000,
+                median: subStats.processing_time.median * 1000
+            } : null;
+            
+            // Frame-Werte als Mini-Tabelle
+            const frameValueData = (subStats.min !== undefined && subStats.min !== null) ? {
+                min: subStats.min,
+                max: subStats.max,
+                mean: subStats.mean,
+                median: subStats.median !== undefined ? subStats.median : null
+            } : null;
+            
+            // System-Werte
+            let meanCpu = 'N/A';
+            let meanRam = 'N/A';
+            if (subStats.system_usage) {
+                if (subStats.system_usage.cpu) {
+                    meanCpu = subStats.system_usage.cpu.mean.toFixed(1);
+                }
+                if (subStats.system_usage.ram) {
+                    meanRam = subStats.system_usage.ram.mean.toFixed(1);
+                }
+            }
+            
+            // Statistik-Anzeige
+            const statsDisplay = `
+                <div class="stats-compact">
+                    <div class="stat-item">
+                        <span class="stat-label">n:</span>
+                        <span class="stat-value">${totalCount}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label passed-label">✓:</span>
+                        <span class="stat-value passed-value">${acceptedCount}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label failed-label">✗:</span>
+                        <span class="stat-value failed-value">${rejectedCount}</span>
+                    </div>
+                </div>
+            `;
+            
+            // System-Anzeige
+            const systemDisplay = `
+                <div class="system-compact">
+                    <div class="system-item">
+                        <span class="system-label">CPU:</span>
+                        <span class="system-value">${meanCpu}%</span>
+                    </div>
+                    <div class="system-item">
+                        <span class="system-label">RAM:</span>
+                        <span class="system-value">${meanRam}%</span>
+                    </div>
+                </div>
+            `;
+            
+            return `
+                <tr class="sub-filter-row">
+                    <td class="filter-name-cell">
+                        <span title="${subFilterName} (Sub-Filter von ${parentFilterName})">${subFilterName}</span>
+                        <span class="sub-filter-badge">Sub</span>
+                    </td>
+                    <td class="metric-cell">${generateMiniTable(timeData, 'ms')}</td>
+                    <td class="metric-cell">${generateMiniTable(frameValueData)}</td>
+                    <td class="stats-cell">${statsDisplay}</td>
+                    <td class="system-cell">${systemDisplay}</td>
+                </tr>
+            `;
+        }
+
+        function generateFilterCard(metrics) {
+            const frameValues = metrics.frame_values ? 
+                `${metrics.frame_values.min.toFixed(3)} / ${metrics.frame_values.max.toFixed(3)} / ${metrics.frame_values.mean.toFixed(3)} / ${metrics.frame_values.median.toFixed(3)}` :
+                'N/A';
+            
+            let html = `
+                <div class="filter-card">
+                    <div class="filter-card-header">
+                        <h6>${metrics.filter_name}</h6>
+                        <span class="filter-type">${metrics.filter_type}</span>
+                    </div>
+                    <div class="filter-card-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Verarbeitet:</span>
+                            <span class="stat-value">${metrics.frames_processed}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Akzeptiert:</span>
+                            <span class="stat-value accepted">${metrics.frames_accepted}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Abgelehnt:</span>
+                            <span class="stat-value rejected">${metrics.frames_rejected}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Akzeptanzrate:</span>
+                            <span class="stat-value">${(metrics.acceptance_rate * 100).toFixed(1)}%</span>
+                        </div>
+                    </div>
+                    <div class="filter-card-values">
+                        <div class="values-label">Frame-Werte:</div>
+                        <div class="values-text">${frameValues}</div>
+                    </div>
+            `;
+            
+            // Sub-Filter-Tabelle für Triage-Filter
+            if (metrics.filter_type === 'filter' && metrics.sub_filter_stats) {
+                html += generateSubFilterTable(metrics.sub_filter_stats);
+            }
+            
+            html += `
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function generateSubFilterTable(subFilterStats) {
+            let html = `
+                <div class="sub-filter-section">
+                    <h6>Sub-Filter Details</h6>
+                    <table class="sub-filter-table">
+                        <thead>
+                            <tr>
+                                <th>Filter</th>
+                                <th>Min</th>
+                                <th>Max</th>
+                                <th>Mean</th>
+                                <th>Median</th>
+                                <th>Akzeptiert</th>
+                                <th>Abgelehnt</th>
+                                <th>Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            Object.entries(subFilterStats).forEach(([filterName, stats]) => {
+                html += `
+                    <tr>
+                        <td><strong>${filterName}</strong></td>
+                        <td>${stats.min.toFixed(3)}</td>
+                        <td>${stats.max.toFixed(3)}</td>
+                        <td>${stats.mean.toFixed(3)}</td>
+                        <td>${stats.median.toFixed(3)}</td>
+                        <td class="accepted">${stats.accepted_count}</td>
+                        <td class="rejected">${stats.rejected_count}</td>
+                        <td>${(stats.acceptance_rate * 100).toFixed(1)}%</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function generateFilterDetailsCard(metrics) {
+            let html = `
+                <div class="filter-metrics-card">
+                    <div class="filter-header">
+                        <h5>${metrics.filter_name} (${metrics.filter_type})</h5>
+                        <span class="filter-id">ID: ${metrics.filter_id}</span>
+                    </div>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric-group">
+                            <h6>📊 Frame-Statistiken</h6>
+                            <div class="metric-item">
+                                <span class="metric-label">Verarbeitet:</span>
+                                <span class="metric-value">${metrics.frames_processed}</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Angenommen:</span>
+                                <span class="metric-value accepted">${metrics.frames_accepted}</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Aussortiert:</span>
+                                <span class="metric-value rejected">${metrics.frames_rejected}</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Akzeptanzrate:</span>
+                                <span class="metric-value">${(metrics.acceptance_rate * 100).toFixed(1)}%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="metric-group">
+                            <h6>⏱️ Verarbeitungszeit (ms)</h6>
+                            <div class="metric-item">
+                                <span class="metric-label">Min:</span>
+                                <span class="metric-value">${(metrics.processing_time.min * 1000).toFixed(2)}</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Max:</span>
+                                <span class="metric-value">${(metrics.processing_time.max * 1000).toFixed(2)}</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Mittelwert:</span>
+                                <span class="metric-value">${(metrics.processing_time.mean * 1000).toFixed(2)}</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Median:</span>
+                                <span class="metric-value">${(metrics.processing_time.median * 1000).toFixed(2)}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="metric-group">
+                            <h6>💻 System-Auslastung</h6>
+                            <div class="metric-item">
+                                <span class="metric-label">CPU (Min/Max/Ø):</span>
+                                <span class="metric-value">${metrics.system_usage.cpu.min.toFixed(1)}% / ${metrics.system_usage.cpu.max.toFixed(1)}% / ${metrics.system_usage.cpu.mean.toFixed(1)}%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">RAM (Min/Max/Ø):</span>
+                                <span class="metric-value">${metrics.system_usage.ram.min.toFixed(1)}% / ${metrics.system_usage.ram.max.toFixed(1)}% / ${metrics.system_usage.ram.mean.toFixed(1)}%</span>
+                            </div>
+                        </div>
+                        
+                        ${metrics.frame_values ? `
+                        <div class="metric-group">
+                            <h6>📈 Frame-Werte</h6>
+                            <div class="metric-item">
+                                <span class="metric-label">Min:</span>
+                                <span class="metric-value">${metrics.frame_values.min.toFixed(3)}</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Max:</span>
+                                <span class="metric-value">${metrics.frame_values.max.toFixed(3)}</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Mittelwert:</span>
+                                <span class="metric-value">${metrics.frame_values.mean.toFixed(3)}</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Median:</span>
+                                <span class="metric-value">${metrics.frame_values.median.toFixed(3)}</span>
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function generateQuickAnalysisSection(metrics) {
+            if (!metrics.analysis_frames) {
+                return '';
+            }
+            
+            let html = `
+                <div class="quick-analysis-section">
+                    <h5>🔍 Quick Analysis - ${metrics.filter_name}</h5>
+                    <div class="quick-analysis-grid">
+                        <div class="analysis-category">
+                            <h6>Top <span class="dyn-topn" data-cat="top">${(metrics.analysis_frames.top||[]).length}</span> Werte (Max)</h6>
+                            <div class="frame-thumbnails">
+                                ${generateFrameThumbnails(metrics.analysis_frames.top, metrics.session_id, metrics.filter_id)}
+                            </div>
+                        </div>
+                        <div class="analysis-category">
+                            <h6>Bottom <span class="dyn-topn" data-cat="bottom">${(metrics.analysis_frames.bottom||[]).length}</span> Werte (Min)</h6>
+                            <div class="frame-thumbnails">
+                                ${generateFrameThumbnails(metrics.analysis_frames.bottom, metrics.session_id, metrics.filter_id)}
+                            </div>
+                        </div>
+                        <div class="analysis-category">
+                            <h6>Median <span class="dyn-topn" data-cat="median">${(metrics.analysis_frames.median||[]).length}</span> Werte</h6>
+                            <div class="frame-thumbnails">
+                                ${generateFrameThumbnails(metrics.analysis_frames.median, metrics.session_id, metrics.filter_id)}
+                            </div>
+                        </div>
+                        <div class="analysis-category">
+                            <h6>Mean <span class="dyn-topn" data-cat="mean">${(metrics.analysis_frames.mean||[]).length}</span> Werte</h6>
+                            <div class="frame-thumbnails">
+                                ${generateFrameThumbnails(metrics.analysis_frames.mean, metrics.session_id, metrics.filter_id)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function generateSubFilterQuickAnalysis(metrics) {
+            if (!metrics.sub_filter_stats) {
+                return '';
+            }
+            
+            let html = `
+                <div class="sub-filter-analysis-section">
+                    <h5>🔬 Sub-Filter Quick Analysis</h5>
+                    <div class="sub-filter-analysis-grid">
+            `;
+            
+            Object.entries(metrics.sub_filter_stats).forEach(([subFilterName, subStats]) => {
+                if (subStats.analysis_frames) {
+                    html += `
+                        <div class="sub-filter-analysis-card">
+                            <h6>${subFilterName}</h6>
+                            <div class="sub-filter-quick-analysis">
+                                <div class="analysis-category">
+                                    <h7>Top 5 (Max)</h7>
+                                    <div class="frame-thumbnails">
+                                        ${generateFrameThumbnails(subStats.analysis_frames.top, metrics.session_id, metrics.filter_id)}
+                                    </div>
+                                </div>
+                                <div class="analysis-category">
+                                    <h7>Bottom 5 (Min)</h7>
+                                    <div class="frame-thumbnails">
+                                        ${generateFrameThumbnails(subStats.analysis_frames.bottom, metrics.session_id, metrics.filter_id)}
+                                    </div>
+                                </div>
+                                <div class="analysis-category">
+                                    <h7>Median</h7>
+                                    <div class="frame-thumbnails">
+                                        ${generateFrameThumbnails(subStats.analysis_frames.median, metrics.session_id, metrics.filter_id)}
+                                    </div>
+                                </div>
+                                <div class="analysis-category">
+                                    <h7>Mean</h7>
+                                    <div class="frame-thumbnails">
+                                        ${generateFrameThumbnails(subStats.analysis_frames.mean, metrics.session_id, metrics.filter_id)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function generateFrameThumbnailsWithImages(frames, sessionId, filterId) {
+            if (!frames || frames.length === 0) {
+                return '<div class="no-frames">Keine Frames verfügbar</div>';
+            }
+            
+            // Debug-Log für Session-ID und Filter-ID
+            if (window.Logger) {
+                window.Logger.debug('FRAME_THUMBNAILS', 'Frame-Thumbnails generiert', {
+                    frameCount: frames.length,
+                    sessionId: sessionId,
+                    filterId: filterId
+                });
+            }
+            
+            let html = '';
+            frames.forEach(frame => {
+                const statusClass = frame.accepted ? 'accepted' : 'rejected';
+                const statusIcon = frame.accepted ? '✓' : '✗';
+                
+                // Verwende aktuelle Session-ID falls verfügbar
+                const currentSessionId = sessionId || getCurrentSessionId();
+                const currentFilterId = filterId || getCurrentFilterId();
+                
+                // Generiere Filter-Tabelle für dieses Frame
+                const filterTable = generateFrameFilterTable(frame, currentSessionId);
+                
+                // EINZIGES <img>-Element pro Frame - keine Überlappung
+                const imageUrl = `/api/pipeline/frames/image/${currentSessionId}/${currentFilterId}/${frame.frame_number}`;
+                
+                // Anzeige-Wert für Tooltip/Placeholder: Triage -> Aggregat aus Subfiltern, sonst frame.value
+                let displayValue = null;
+                if (frame && frame.sub_filter_results && typeof frame.sub_filter_results === 'object') {
+                    const vals = Object.values(frame.sub_filter_results).map(v => Number(v && v.value)).filter(Number.isFinite);
+                    if (vals.length) displayValue = vals.reduce((a,b)=>a+b,0)/vals.length;
+                }
+                if (displayValue === null || displayValue === undefined) {
+                    displayValue = (typeof frame.value === 'number') ? frame.value : null;
+                }
+                const displayValueText = (typeof displayValue === 'number') ? displayValue.toFixed(3) : '-';
+                
+                html += `
+                    <div class="frame-thumbnail ${statusClass}" data-frame="${frame.frame_number}"
+                         onclick="openFramePreview('${currentSessionId}', '${currentFilterId}', ${frame.frame_number})"
+                         title="Frame ${frame.frame_number} - Wert: ${displayValueText} - ${frame.accepted ? 'Akzeptiert' : 'Abgelehnt'}">
+                        <div class="frame-image-container">
+                            <img src="${imageUrl}" alt="Frame ${frame.frame_number}" class="frame-thumbnail-image" 
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="thumbnail-placeholder" style="display: none;">
+                                <div class="frame-number">#${frame.frame_number}</div>
+                                <div class="frame-value">${displayValueText}</div>
+                                <div class="frame-status">${statusIcon}</div>
+                            </div>
+                        </div>
+                        <div class="frame-info">
+                            <div class="frame-number">#${frame.frame_number}</div>
+                            <div class="frame-value">Wert: ${displayValueText}</div>
+                            <div class="frame-status">${statusIcon} ${frame.accepted ? 'AKZEPTIERT' : 'ABGELEHNT'}</div>
+                        </div>
+                        ${filterTable}
+                    </div>
+                `;
+            });
+            
+            return html;
+        }
+        
+        
+        function generateFrameFilterTable(frame, sessionId) {
+            // Sammle alle Filter-Ergebnisse für dieses Frame
+            const filterResults = [];
+            
+            if (window.currentPipelineStatus && window.currentPipelineStatus.filter_metrics) {
+                Object.values(window.currentPipelineStatus.filter_metrics).forEach(metrics => {
+                    // Prüfe ob dieses Frame durch diesen Filter gelaufen ist
+                    if (metrics.frame_data) {
+                        const frameData = metrics.frame_data.find(f => f.frame_number === frame.frame_number);
+                        if (frameData) {
+                            // Haupt-Filter (Triage oder AI)
+                            if (metrics.filter_type === 'triage' && frameData.sub_filter_results) {
+                                // Triage Sub-Filter
+                                Object.entries(frameData.sub_filter_results).forEach(([subFilterName, result]) => {
+                                    filterResults.push({
+                                        name: subFilterName,
+                                        type: 'sub-filter',
+                                        passed: result.accepted,
+                                        value: result.value
+                                    });
+                                });
+                            } else if (metrics.filter_type === 'ai') {
+                                // AI Filter
+                                filterResults.push({
+                                    name: metrics.filter_name || 'AI Filter',
+                                    type: 'ai-filter',
+                                    passed: frameData.accepted,
+                                    value: frameData.value
+                                });
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Wenn keine Filter-Ergebnisse vorhanden, keine Tabelle anzeigen
+            if (filterResults.length === 0) {
+                return '';
+            }
+            
+            // Generiere HTML für die Filter-Tabelle
+            const tableRows = filterResults.map(result => {
+                const statusIcon = result.passed ? '✓' : '✗';
+                const statusClass = result.passed ? 'passed' : 'failed';
+                const typeIcon = result.type === 'ai-filter' ? '🤖' : '🔍';
+                
+                return `
+                    <tr class="filter-result-row ${statusClass}">
+                        <td class="filter-name">${typeIcon} ${result.name}</td>
+                        <td class="filter-value">${result.value.toFixed(3)}</td>
+                        <td class="filter-status">${statusIcon}</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            return `
+                <div class="frame-filter-table">
+                    <table class="mini-filter-table">
+                        <thead>
+                            <tr>
+                                <th>Filter</th>
+                                <th>Wert</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tableRows}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        
+        function getCurrentSessionId() {
+            // Versuche Session-ID aus verschiedenen Quellen zu bekommen
+            if (window.currentPipelineStatus && window.currentPipelineStatus.session_id) {
+                return window.currentPipelineStatus.session_id;
+            }
+            
+            // Fallback: Verwende die letzte bekannte Session-ID
+            const statusElement = document.getElementById('pipeline-status');
+            if (statusElement && statusElement.dataset.sessionId) {
+                return statusElement.dataset.sessionId;
+            }
+            
+            return 'unknown';
+        }
+        
+        function getCurrentFilterId() {
+            // Versuche Filter-ID aus den aktuellen Filter-Metriken zu bekommen
+            if (window.currentPipelineStatus && window.currentPipelineStatus.filter_metrics) {
+                const filterMetrics = window.currentPipelineStatus.filter_metrics;
+                // Nimm die erste verfügbare Filter-ID
+                const filterIds = Object.keys(filterMetrics);
+                if (filterIds.length > 0) {
+                    return filterIds[0];
+                }
+            }
+            
+            return 'unknown';
+        }
+        
+        // Filter-ID-Mapping zwischen Display-Namen und echten Filter-IDs
+        function createFilterIdMapping() {
+            const mapping = {};
+            
+            if (window.currentPipelineStatus && window.currentPipelineStatus.filter_metrics) {
+                Object.entries(window.currentPipelineStatus.filter_metrics).forEach(([realFilterId, metrics]) => {
+                    const displayName = metrics.filter_name || 'Unknown Filter';
+                    const subFilters = metrics.sub_filter_results || {};
+                    
+                    // Haupt-Filter
+                    mapping[displayName.toLowerCase().replace(/\s+/g, '-')] = realFilterId;
+                    
+                    // Sub-Filter
+                    Object.keys(subFilters).forEach(subFilterName => {
+                        const subFilterKey = `${displayName.toLowerCase().replace(/\s+/g, '-')}-${subFilterName.toLowerCase()}`;
+                        mapping[subFilterKey] = realFilterId;
+                    });
+                });
+            }
+            
+            return mapping;
+        }
+        
+        // Robusteres Frame-Loading mit Fallback
+        async function loadFrameWithFallback(sessionId, filterId, frameNumber, maxRetries = 3) {
+            for (let attempt = 1; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(`/api/pipeline/frames/image/${sessionId}/${filterId}/${frameNumber}`);
+                    
+                    if (response.ok) {
+                        return response;
+                    }
+                    
+                    if (response.status === 404) {
+                        // Versuche alternative Filter-ID
+                        const mapping = createFilterIdMapping();
+                        const alternativeFilterId = mapping[filterId] || getCurrentFilterId();
+                        
+                        if (alternativeFilterId && alternativeFilterId !== filterId) {
+                            const altResponse = await fetch(`/api/pipeline/frames/image/${sessionId}/${alternativeFilterId}/${frameNumber}`);
+                            if (altResponse.ok) {
+                                return altResponse;
+                            }
+                        }
+                    }
+                    
+                    if (attempt < maxRetries) {
+                        await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+                    }
+                } catch (error) {
+                    console.warn(`Frame-Loading Versuch ${attempt} fehlgeschlagen:`, error);
+                }
+            }
+            
+            throw new Error(`Frame ${frameNumber} konnte nach ${maxRetries} Versuchen nicht geladen werden`);
+        }
+        
+        // Globale Variable für Export-Frames
+        window.exportFrames = new Set();
+        
+        
+        // Zentrale Fehlerbehandlung
+        window.addEventListener('error', (event) => {
+            console.error('Globaler Fehler:', event.error);
+            
+            // Zeige benutzerfreundliche Fehlermeldung
+            if (window.pipelineBuilder && window.pipelineBuilder.showNotification) {
+                window.pipelineBuilder.showNotification(
+                    'Ein unerwarteter Fehler ist aufgetreten. Bitte laden Sie die Seite neu.',
+                    'error'
+                );
+            }
+        });
+        
+        // API-Error-Handler
+        async function apiCall(url, options = {}) {
+            try {
+                const response = await fetch(url, options);
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.detail || `HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error(`API-Call fehlgeschlagen (${url}):`, error);
+                throw error;
+            }
+        }
+        
+        // Debug-Informationen anzeigen
+        function showDebugInfo() {
+            const debugInfo = {
+                currentSession: getCurrentSessionId(),
+                currentFilter: getCurrentFilterId(),
+                pipelineStatus: window.currentPipelineStatus,
+                availableFilters: window.currentPipelineStatus ? Object.keys(window.currentPipelineStatus.filter_metrics || {}) : [],
+                filterMapping: createFilterIdMapping()
+            };
+            
+            console.table(debugInfo);
+            
+            // Zeige auch in UI falls Debug-Panel existiert
+            const debugPanel = document.getElementById('debug-panel');
+            if (debugPanel) {
+                debugPanel.innerHTML = `
+                    <h4>Debug-Informationen</h4>
+                    <pre>${JSON.stringify(debugInfo, null, 2)}</pre>
+                `;
+            }
+        }
+        
+        // Debug-Panel erstellen
+        function createDebugPanel() {
+            const panel = document.createElement('div');
+            panel.id = 'debug-panel';
+            panel.style.cssText = `
+                position: fixed;
+                top: 10px;
+                right: 10px;
+                width: 300px;
+                max-height: 400px;
+                background: #f0f0f0;
+                border: 1px solid #ccc;
+                padding: 10px;
+                font-size: 12px;
+                overflow-y: auto;
+                z-index: 10000;
+                display: none;
+            `;
+            document.body.appendChild(panel);
+            return panel;
+        }
+        
+        // Toggle Debug-Panel (Strg+Shift+D)
+        document.addEventListener('keydown', (event) => {
+            if (event.ctrlKey && event.shiftKey && event.key === 'D') {
+                const debugPanel = document.getElementById('debug-panel') || createDebugPanel();
+                debugPanel.style.display = debugPanel.style.display === 'none' ? 'block' : 'none';
+                if (debugPanel.style.display === 'block') {
+                    showDebugInfo();
+                }
+            }
+        });
+        
+        // UI-Button-Event-Handler mit Logging
+        function setupUIButtonLogging() {
+            // Pipeline-Buttons
+            document.addEventListener('click', (e) => {
+                if (e.target.matches('.btn')) {
+                    const buttonText = e.target.textContent.trim();
+                    const buttonClass = e.target.className;
+                    
+                    if (window.Logger) {
+                        window.Logger.info('UI_INTERACTION', 'Button geklickt', {
+                            buttonText: buttonText,
+                            buttonClass: buttonClass,
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                }
+            });
+            
+            // Spezifische Pipeline-Aktionen
+            window.loadStandardPipeline = function() {
+                if (window.Logger) {
+                    window.Logger.info('PIPELINE_CONFIG', 'Standard-Pipeline geladen', {
+                        action: 'load_standard',
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                // ... existing code ...
+            };
+            
+            window.savePipelinePreset = function() {
+                if (window.Logger) {
+                    window.Logger.info('PIPELINE_CONFIG', 'Pipeline-Preset gespeichert', {
+                        action: 'save_preset',
+                        blockCount: window.pipelineBuilder?.blocks?.length || 0,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                // ... existing code ...
+            };
+            
+            // Wichtig: keine Handler überschreiben – nur Logging setzen
+        }
+        
+        // Initialisiere UI-Button-Logging
+        setupUIButtonLogging();
+        
+        // Pipeline-Konfiguration-Detector
+        class PipelineConfigLogger {
+            constructor() {
+                this.lastConfig = null;
+                this.configHistory = [];
+            }
+            
+            logPipelineConfig(pipelineData, action = 'unknown') {
+                const currentConfig = this.serializeConfig(pipelineData);
+                
+                if (this.lastConfig) {
+                    const changes = this.detectChanges(this.lastConfig, currentConfig);
+                    if (changes.length > 0) {
+                        if (window.Logger) {
+                            window.Logger.info('PIPELINE_CONFIG', `Pipeline-Konfiguration geändert (${action})`, {
+                                action: action,
+                                changes: changes,
+                                newConfig: currentConfig,
+                                timestamp: new Date().toISOString()
+                            });
+                        }
+                    }
+                } else {
+                    if (window.Logger) {
+                        window.Logger.info('PIPELINE_CONFIG', 'Pipeline-Konfiguration initialisiert', {
+                            action: action,
+                            config: currentConfig,
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                }
+                
+                this.lastConfig = currentConfig;
+                this.configHistory.push({
+                    timestamp: new Date().toISOString(),
+                    action: action,
+                    config: currentConfig
+                });
+            }
+            
+            serializeConfig(pipelineData) {
+                return {
+                    blocks: pipelineData.blocks?.map(block => ({
+                        id: block.id,
+                        type: block.type,
+                        name: block.name,
+                        enabled: block.enabled,
+                        position: block.position,
+                        config: block.config
+                    })) || [],
+                    importConfig: pipelineData.importConfig,
+                    exportConfig: pipelineData.exportConfig
+                };
+            }
+            
+            detectChanges(oldConfig, newConfig) {
+                const changes = [];
+                
+                // Block-Änderungen
+                const oldBlocks = oldConfig.blocks || [];
+                const newBlocks = newConfig.blocks || [];
+                
+                // Neue Blöcke
+                newBlocks.forEach(newBlock => {
+                    const oldBlock = oldBlocks.find(b => b.id === newBlock.id);
+                    if (!oldBlock) {
+                        changes.push({
+                            type: 'block_added',
+                            blockId: newBlock.id,
+                            blockType: newBlock.type,
+                            blockName: newBlock.name
+                        });
+                    }
+                });
+                
+                // Gelöschte Blöcke
+                oldBlocks.forEach(oldBlock => {
+                    const newBlock = newBlocks.find(b => b.id === oldBlock.id);
+                    if (!newBlock) {
+                        changes.push({
+                            type: 'block_removed',
+                            blockId: oldBlock.id,
+                            blockType: oldBlock.type,
+                            blockName: oldBlock.name
+                        });
+                    }
+                });
+                
+                // Geänderte Blöcke
+                newBlocks.forEach(newBlock => {
+                    const oldBlock = oldBlocks.find(b => b.id === newBlock.id);
+                    if (oldBlock) {
+                        const blockChanges = this.detectBlockChanges(oldBlock, newBlock);
+                        if (blockChanges.length > 0) {
+                            changes.push({
+                                type: 'block_modified',
+                                blockId: newBlock.id,
+                                changes: blockChanges
+                            });
+                        }
+                    }
+                });
+                
+                return changes;
+            }
+            
+            detectBlockChanges(oldBlock, newBlock) {
+                const changes = [];
+                
+                if (oldBlock.name !== newBlock.name) {
+                    changes.push({
+                        field: 'name',
+                        oldValue: oldBlock.name,
+                        newValue: newBlock.name
+                    });
+                }
+                
+                if (oldBlock.enabled !== newBlock.enabled) {
+                    changes.push({
+                        field: 'enabled',
+                        oldValue: oldBlock.enabled,
+                        newValue: newBlock.enabled
+                    });
+                }
+                
+                if (oldBlock.position !== newBlock.position) {
+                    changes.push({
+                        field: 'position',
+                        oldValue: oldBlock.position,
+                        newValue: newBlock.position
+                    });
+                }
+                
+                // Config-Änderungen
+                const configChanges = this.detectConfigChanges(oldBlock.config, newBlock.config);
+                if (configChanges.length > 0) {
+                    changes.push({
+                        field: 'config',
+                        changes: configChanges
+                    });
+                }
+                
+                return changes;
+            }
+            
+            detectConfigChanges(oldConfig, newConfig) {
+                const changes = [];
+                
+                if (!oldConfig && !newConfig) return changes;
+                if (!oldConfig) {
+                    changes.push({ type: 'config_added', newConfig: newConfig });
+                    return changes;
+                }
+                if (!newConfig) {
+                    changes.push({ type: 'config_removed', oldConfig: oldConfig });
+                    return changes;
+                }
+                
+                // Vergleiche alle Config-Eigenschaften
+                const allKeys = new Set([...Object.keys(oldConfig), ...Object.keys(newConfig)]);
+                
+                allKeys.forEach(key => {
+                    if (oldConfig[key] !== newConfig[key]) {
+                        changes.push({
+                            field: key,
+                            oldValue: oldConfig[key],
+                            newValue: newConfig[key]
+                        });
+                    }
+                });
+                
+                return changes;
+            }
+        }
+        
+        // Globale Instanz
+        window.pipelineConfigLogger = new PipelineConfigLogger();
+        
+        // Pipeline-Start-Funktion mit detailliertem Logging
+        function startPipelineWithDetailedLogging() {
+            const pipelineData = window.pipelineBuilder?.getPipelineData();
+            
+            if (!pipelineData) {
+                if (window.Logger) {
+                    window.Logger.error('PIPELINE_START', 'Keine Pipeline-Daten verfügbar', {});
+                }
+                return;
+            }
+            
+            // Logge aktuelle Konfiguration
+            window.pipelineConfigLogger.logPipelineConfig(pipelineData, 'pipeline_start');
+            
+            // Detaillierte Block-Analyse
+            const blockAnalysis = analyzePipelineBlocks(pipelineData.blocks);
+            if (window.Logger) {
+                window.Logger.info('PIPELINE_START', 'Pipeline-Block-Analyse', {
+                    totalBlocks: blockAnalysis.totalBlocks,
+                    enabledBlocks: blockAnalysis.enabledBlocks,
+                    blockTypes: blockAnalysis.blockTypes,
+                    thresholds: blockAnalysis.thresholds,
+                    analysis: blockAnalysis
+                });
+            }
+            
+            // Starte Pipeline
+            const sessionId = `session_${Date.now()}`;
+            if (window.Logger) {
+                window.Logger.info('PIPELINE_START', 'Pipeline-Start initiiert', {
+                    sessionId: sessionId,
+                    config: pipelineData
+                });
+            }
+            
+            // Rufe ursprüngliche startPipeline-Funktion auf
+            if (typeof originalStartPipeline === 'function') {
+                originalStartPipeline();
+            }
+        }
+        
+        function analyzePipelineBlocks(blocks) {
+            const analysis = {
+                totalBlocks: blocks.length,
+                enabledBlocks: blocks.filter(b => b.enabled).length,
+                blockTypes: {},
+                thresholds: {},
+                blockDetails: []
+            };
+            
+            blocks.forEach(block => {
+                // Block-Typ-Zählung
+                analysis.blockTypes[block.type] = (analysis.blockTypes[block.type] || 0) + 1;
+                
+                // Schwellenwerte sammeln
+                if (block.config) {
+                    Object.keys(block.config).forEach(key => {
+                        if (key.includes('threshold') || key.includes('limit') || key.includes('top_k')) {
+                            analysis.thresholds[`${block.type}_${key}`] = block.config[key];
+                        }
+                    });
+                }
+                
+                // Block-Details
+                analysis.blockDetails.push({
+                    id: block.id,
+                    type: block.type,
+                    name: block.name,
+                    enabled: block.enabled,
+                    position: block.position,
+                    config: block.config
+                });
+            });
+            
+            return analysis;
+        }
+        
+        // Speichere die ursprüngliche startPipeline-Funktion
+        const originalStartPipeline = startPipeline;
+        
+        // Überschreibe die globale startPipeline-Funktion
+        window.startPipeline = startPipelineWithDetailedLogging;
+        
+        // CSS für bessere Frame-Thumbnail-Darstellung
+        const frameThumbnailCSS = `
+            <style>
+            .frame-thumbnail {
+                position: relative;
+                width: 100%;
+                height: 120px;
+                border: 2px solid #ddd;
+                border-radius: 8px;
+                overflow: hidden;
+                margin-bottom: 10px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+            
+            .frame-thumbnail:hover {
+                border-color: #007bff;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0,123,255,0.3);
+            }
+            
+            .frame-thumbnail-image {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+            
+            .thumbnail-placeholder {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                font-size: 12px;
+                color: #6c757d;
+            }
+            
+            
+            .frame-thumbnail.accepted {
+                border-color: #28a745;
+            }
+            
+            .frame-thumbnail.rejected {
+                border-color: #dc3545;
+            }
+            
+            .frame-thumbnail.accepted:hover {
+                box-shadow: 0 4px 12px rgba(40,167,69,0.3);
+            }
+            
+            .frame-thumbnail.rejected:hover {
+                box-shadow: 0 4px 12px rgba(220,53,69,0.3);
+            }
+            </style>
+        `;
+        
+        // Füge CSS zum Head hinzu
+        document.head.insertAdjacentHTML('beforeend', frameThumbnailCSS);
+        
+        function updateFrameAnalysis(subFilterName, parentFilterName) {
+            // Finde die spezifische Sub-Filter Sektion
+            const frameAnalysisSection = document.querySelector(`.frame-analysis-section.sub-filter-analysis[data-sub-filter="${subFilterName}"][data-parent-filter="${parentFilterName}"]`) || document.querySelector(`.frame-analysis-section.sub-filter-analysis`);
+            if (!frameAnalysisSection) {
+                console.error('Frame-Analyse-Sektion nicht gefunden');
+                return;
+            }
+            
+            // Anzahl aus der gefundenen Sektion lesen
+            const inputEl = frameAnalysisSection.querySelector(`#frame-count-${subFilterName}`);
+            const frameCount = parseInt(inputEl ? inputEl.value : '');
+            console.log(`Updating frame analysis for ${subFilterName} with ${frameCount} frames`);
+            
+            // Validiere Eingabe
+            if (isNaN(frameCount) || frameCount < 1 || frameCount > 20) {
+                showNotification('Bitte geben Sie eine gültige Anzahl zwischen 1 und 20 ein', 'error');
+                return;
+            }
+            
+            // Lade Analyse mit dynamischem top_n neu vom Backend und rendere erneut
+            const sessionId = getCurrentSessionId();
+            fetch(`/api/pipeline/frames/analysis/${sessionId}?top_n=${frameCount}`)
+                .then(res => res.json())
+                .then((analysis) => {
+                    // 1) Subfilter-Sektion aus bestehenden frame_data neu aufbauen (clientseitig)
+                    const status = window.currentPipelineStatus || {};
+                    if (status.filter_metrics) {
+                        // Display-Name -> echte Filter-ID
+                        const mapping = createFilterIdMapping();
+                        const mapKey = parentFilterName.toLowerCase().replace(/\s+/g,'-');
+                        const realFilterId = mapping[mapKey] || Object.keys(status.filter_metrics).find(fid => {
+                            const m = status.filter_metrics[fid];
+                            return m && m.filter_name === parentFilterName;
+                        });
+                        const filterMetrics = status.filter_metrics[realFilterId];
+                        if (filterMetrics && filterMetrics.sub_filter_stats && filterMetrics.sub_filter_stats[subFilterName]) {
+                            const subStats = filterMetrics.sub_filter_stats[subFilterName];
+                            const newAnalysisHTML = generateSubFilterFrameAnalysis(subFilterName, subStats, parentFilterName, frameCount, realFilterId || filterMetrics.filter_id);
+                            // Ganze Sektion ersetzen, nicht nur den Inhalt
+                            frameAnalysisSection.outerHTML = newAnalysisHTML;
+                        }
+                    }
+                    // 2) AI-Abschnitt (oben) anhand der Server-Antwort für top_n aktualisieren
+                    if (analysis && analysis.analysis_data) {
+                        // Mapping Display-Name -> Filter-ID
+                        const mapping = createFilterIdMapping();
+                        const mapKey = parentFilterName.toLowerCase().replace(/\s+/g,'-');
+                        const filterId = mapping[mapKey];
+                        const framesByCat = analysis.analysis_data[filterId];
+                        if (framesByCat) {
+                            // Finde die AI-Sektion (h5-Überschrift ohne "Sub-Filter")
+                            const headers = Array.from(document.querySelectorAll('.frame-analysis-section > h5'));
+                            const header = headers.find(h => h.textContent.trim() === `🔍 Frame-Analyse - ${parentFilterName}`);
+                            if (header) {
+                                const grid = header.parentElement.querySelector('.frame-analysis-grid');
+                                if (grid) {
+                                    grid.innerHTML = `
+                                        <div class="analysis-category">
+                                            <h6>Top <span class="dyn-topn" data-cat="top">${frameCount}</span> Werte (Max)</h6>
+                                            <div class="frame-thumbnails">${generateFrameThumbnails(framesByCat.top || [], sessionId, filterId)}</div>
+                                        </div>
+                                        <div class="analysis-category">
+                                            <h6>Bottom <span class="dyn-topn" data-cat="bottom">${frameCount}</span> Werte (Min)</h6>
+                                            <div class="frame-thumbnails">${generateFrameThumbnails(framesByCat.bottom || [], sessionId, filterId)}</div>
+                                        </div>
+                                        <div class="analysis-category">
+                                            <h6>Median <span class="dyn-topn" data-cat="median">${frameCount}</span> Werte</h6>
+                                            <div class="frame-thumbnails">${generateFrameThumbnails(framesByCat.median || [], sessionId, filterId)}</div>
+                                        </div>
+                                        <div class="analysis-category">
+                                            <h6>Mean <span class="dyn-topn" data-cat="mean">${frameCount}</span> Werte</h6>
+                                            <div class="frame-thumbnails">${generateFrameThumbnails(framesByCat.mean || [], sessionId, filterId)}</div>
+                                        </div>`;
+                                }
+                            }
+                        }
+                    }
+                    // Labels aktualisieren und Feedback
+                    document.querySelectorAll('.dyn-topn').forEach(el => { el.textContent = String(frameCount); });
+                    showNotification(`Frame-Analyse aktualisiert: ${frameCount} Frames pro Sektion`, 'success');
+                })
+                .catch(err => {
+                    console.error('top_n fetch error', err);
+                    showNotification('Fehler beim Laden der Analyse', 'error');
+                });
+        }
+        
+        function exportAllAcceptedFrames() {
+            console.log('Exporting all accepted frames from pipeline end');
+            
+            // Sammle alle akzeptierten Frames aus der Pipeline
+            if (window.currentPipelineStatus && window.currentPipelineStatus.filter_metrics) {
+                const currentSessionId = getCurrentSessionId();
+                Object.values(window.currentPipelineStatus.filter_metrics).forEach(metrics => {
+                    if (metrics.session_id && metrics.session_id !== currentSessionId) return;
+                    if (metrics.analysis_frames) {
+                        // Füge alle akzeptierten Frames hinzu
+                        ['top', 'bottom', 'median', 'mean'].forEach(category => {
+                            if (metrics.analysis_frames[category]) {
+                                metrics.analysis_frames[category].forEach(frame => {
+                                    if (frame.accepted) {
+                                        window.exportFrames.add({
+                                            sessionId: currentSessionId,
+                                            filterId: metrics.filter_id,
+                                            frameNumber: frame.frame_number,
+                                            value: frame.value,
+                                            category: category,
+                                            filterName: metrics.filter_name
+                                        });
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+                
+                console.log(`Added ${window.exportFrames.size} accepted frames to export`);
+                showNotification(`📤 ${window.exportFrames.size} akzeptierte Frames zum Export hinzugefügt`, 'success');
+            } else {
+                showNotification('Keine Pipeline-Daten verfügbar', 'error');
+            }
+        }
+        
+        function getSelectedExportFrames(subFilterName) {
+            const selectedFrames = [];
+            const categories = ['top', 'bottom', 'median', 'mean'];
+            
+            categories.forEach(category => {
+                const checkbox = document.getElementById(`export-${category}-${subFilterName}`);
+                if (checkbox && checkbox.checked) {
+                    // Hier würden die Frames für diese Kategorie gesammelt werden
+                    console.log(`Exporting ${category} frames for ${subFilterName}`);
+                }
+            });
+            
+            return selectedFrames;
+        }
+        
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        async function applyUIConfiguration() {
+            try {
+                if (!window.pipelineBuilder) {
+                    showNotification('PipelineBuilder nicht verfügbar', 'error');
+                    return;
+                }
+                
+                // Lade aktuelle UI-Konfiguration
+                const currentConfig = window.pipelineBuilder.getPipelineData();
+                
+                // Zeige Konfiguration in Popup
+                showPipelineConfigurationModal(currentConfig);
+                
+            } catch (error) {
+                console.error('Fehler beim Übernehmen der UI-Konfiguration:', error);
+                showNotification('Fehler beim Übernehmen der UI-Konfiguration: ' + error.message, 'error');
+            }
+        }
+        
+        function showPipelineConfigurationModal(config) {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            
+            // Baue kompaktes 2x2 Grid
+            const cards = [];
+            const blocks = (config && config.blocks) ? config.blocks : [];
+            const sections = {
+                import: blocks.find(b => b.type === 'import'),
+                analysis_limit: blocks.find(b => b.type === 'analysis_limit'),
+                filters: blocks.filter(b => b.type === 'filter'),
+                ai: blocks.filter(b => b.type === 'ai'),
+                downscale: blocks.find(b => b.type === 'downscale'),
+                export: blocks.find(b => b.type === 'export')
+            };
+            function cleanFilterConfig(block) {
+                try {
+                    const cfg = JSON.parse(JSON.stringify(block.config || {}));
+                    // Entferne etwaige Downscale-Platzhalter im Filter-Config
+                    Object.keys(cfg).forEach(k => {
+                        if (/downscale|down_scale|downsample/i.test(k)) delete cfg[k];
+                    });
+                    return cfg;
+                } catch (e) { return block.config || {}; }
+            }
+            function stringify(obj) {
+                try { return JSON.stringify(obj, null, 2); } catch { return String(obj); }
+            }
+            function renderCard(title, blockOrList) {
+                if (!blockOrList) return '';
+                if (Array.isArray(blockOrList)) {
+                    return `<div class="config-card"><h4>${title}</h4>${blockOrList.map((b,i)=>`
+                        <div class="config-row"><strong>${b.name || (b.type.toUpperCase()+ ' '+(i+1))}</strong> · ${b.type} · ${b.enabled!==false?'✅':'❌'}
+                        ${b.type==='filter' ? `<pre class=\"config-json small\">${stringify(cleanFilterConfig(b))}</pre>` : (b.config?`<pre class=\"config-json small\">${stringify(b.config)}</pre>`:'')}
+                        </div>`).join('')}</div>`;
+                }
+                const b = blockOrList;
+                return `<div class="config-card"><h4>${title}</h4>
+                    <div class="config-row"><strong>${b.name || b.type}</strong> · ${b.type} · ${b.enabled!==false?'✅':'❌'}</div>
+                    ${b.type==='filter' ? `<pre class=\"config-json small\">${stringify(cleanFilterConfig(b))}</pre>` : (b.config?`<pre class=\"config-json small\">${stringify(b.config)}</pre>`:'')}
+                </div>`;
+            }
+            function renderDownscaleCard(dsBlock) {
+                if (!dsBlock) return '';
+                const cfg = dsBlock.config || {};
+                const w = cfg.target_width ?? '-';
+                const h = cfg.target_height ?? '-';
+                return `<div class="config-card"><h4>Downscale</h4>
+                    <div class="config-row"><strong>Zielgröße:</strong> ${w} × ${h}</div>
+                    ${Object.keys(cfg).length?`<pre class=\"config-json small\">${stringify(cfg)}</pre>`:''}
+                </div>`;
+            }
+            const gridHtml = `
+                <div class="config-grid-2">
+                    ${renderCard('Import', sections.import)}
+                    ${renderCard('Analysis Limit', sections.analysis_limit)}
+                    ${renderCard('Triage Filter', sections.filters)}
+                    ${renderCard('AI', sections.ai)}
+                    ${renderDownscaleCard(sections.downscale)}
+                    ${renderCard('Export', sections.export)}
+                </div>
+            `;
+            
+            modal.innerHTML = `
+                <div class="modal-content modal-large">
+                    <div class="modal-header" style="justify-content: space-between; gap: 12px;">
+                        <h3>⚙️ Pipeline-Konfiguration</h3>
+                        <button class="btn btn-primary" id="modal-send-config-btn">📤 Pipeline an Server schicken</button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="modal-server-summary" class="config-details" style="margin-bottom:12px;">
+                            <div class="config-block">
+                                <h5>Zusammenfassung</h5>
+                                <p class="field-help">Noch nichts gesendet. Klicken Sie auf "Pipeline an Server schicken".</p>
+                            </div>
+                        </div>
+                        <div id="modal-server-details" class="config-details" style="margin-bottom:16px;"></div>
+                        
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">Schließen</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Schließe Modal bei Klick außerhalb
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+
+            // Send-to-server Button Logik
+            const sendBtn = modal.querySelector('#modal-send-config-btn');
+            const summaryBox = modal.querySelector('#modal-server-summary');
+            const detailsBox = modal.querySelector('#modal-server-details');
+            sendBtn.addEventListener('click', async () => {
+                try {
+                    sendBtn.disabled = true;
+                    sendBtn.textContent = '⏳ Senden...';
+                    const payload = config || (window.pipelineBuilder ? window.pipelineBuilder.getPipelineData() : null);
+                    if (!payload) {
+                        summaryBox.innerHTML = '<div class="alert alert-error">Keine Konfiguration verfügbar.</div>';
+                        return;
+                    }
+                    const res = await fetch('/api/pipeline/config', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        throw new Error(data.detail || 'Fehler beim Senden der Pipeline');
+                    }
+                    const summary = generatePipelineConfigSummary(payload.blocks || []);
+                    const enabledBlocks = (payload.blocks || []).filter(b => b.enabled !== false);
+                    const blockCount = payload.blocks?.length || 0;
+                    const enabledCount = enabledBlocks.length;
+                    summaryBox.innerHTML = `
+                        <div class="alert alert-success">Server hat die Konfiguration übernommen.</div>
+                        <div class="config-block">
+                            <h5>Zusammenfassung</h5>
+                            <p><strong>Flow:</strong> ${summary}</p>
+                            <p><strong>Blöcke (aktiv/gesamt):</strong> ${enabledCount}/${blockCount}</p>
+                        </div>
+                    `;
+
+                    // Detail-Liste: Jeder Block in Reihenfolge mit JSON anzeigen
+                    const typeLabel = (t) => ({
+                        import: 'Import',
+                        source: 'Source',
+                        downscale: 'Downscale',
+                        analysis_limit: 'Analysis Limit',
+                        filter: 'Triage Filter',
+                        ai: 'AI',
+                        export: 'Export',
+                        batch_analyzer: 'Batch Analyzer'
+                    })[t] || t;
+                    const blocksHtml = enabledBlocks
+                        .map((block, idx) => {
+                            const pretty = JSON.stringify(block.config || {}, null, 2);
+                            return `
+                                <div class="config-block">
+                                    <h5>${idx + 1}. ${typeLabel(block.type)} · <span class="field-help">${block.name || block.type}</span></h5>
+                                    <pre class="code-block">${pretty}</pre>
+                                </div>
+                            `;
+                        }).join('');
+                    detailsBox.innerHTML = blocksHtml;
+                    // Setze Ready-Status und aktualisiere aktive Pipeline in der UI
+                    updatePipelineReadyStatus(true);
+                    if (window.pipelineBuilder?.loadPipelineFromServer) {
+                        await window.pipelineBuilder.loadPipelineFromServer();
+                    }
+                } catch (err) {
+                    responseBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+                } finally {
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = '📤 Pipeline an Server schicken';
+                }
+            });
+        }
+
+        function updateHeaderStatus(status) {
+            const statusIndicator = document.getElementById('pipeline-status-indicator');
+            if (!statusIndicator) return;
+            
+            const statusDot = statusIndicator.querySelector('.status-dot');
+            const statusText = statusIndicator.querySelector('.status-text');
+            
+            if (!statusDot || !statusText) return;
+            
+            // Entferne alle Status-Klassen
+            statusDot.classList.remove('status-running', 'status-paused', 'status-finished', 'status-stopped');
+            
+            if (status.running) {
+                statusDot.classList.add('status-running');
+                statusText.textContent = 'Läuft';
+            } else if (status.paused) {
+                statusDot.classList.add('status-paused');
+                statusText.textContent = 'Pausiert';
+            } else if (status.finished) {
+                statusDot.classList.add('status-finished');
+                statusText.textContent = 'Beendet';
+            } else {
+                statusDot.classList.add('status-stopped');
+                statusText.textContent = 'Bereit';
+            }
+        }
+        
+        function updateSubfilterOverview(status) {
+            const subfilterOverview = document.getElementById('subfilter-overview');
+            if (!subfilterOverview) return;
+            
+            // Sammle alle aktiven Subfilter aus den Filter-Metriken
+            const activeSubfilters = [];
+            
+            if (status.filter_metrics) {
+                Object.values(status.filter_metrics).forEach(filterMetric => {
+                    if (filterMetric.sub_filter_stats) {
+                        Object.entries(filterMetric.sub_filter_stats).forEach(([subFilterName, subStats]) => {
+                            // Extrahiere Schwellenwerte aus den Subfilter-Statistiken
+                            const threshold = subStats.threshold || subStats.mean || 'N/A';
+                            activeSubfilters.push({
+                                name: subFilterName,
+                                threshold: threshold,
+                                parent: filterMetric.filter_name
+                            });
+                        });
+                    }
+                });
+            }
+            
+            // Rendere Subfilter-Übersicht
+            if (activeSubfilters.length > 0) {
+                subfilterOverview.innerHTML = activeSubfilters.map(subfilter => `
+                    <div class="subfilter-item">
+                        <span class="subfilter-name">${subfilter.name}</span>
+                        <span class="subfilter-threshold">${typeof subfilter.threshold === 'number' ? subfilter.threshold.toFixed(2) : subfilter.threshold}</span>
+                    </div>
+                `).join('');
+            } else {
+                subfilterOverview.innerHTML = '<div class="no-subfilters">Keine aktiven Filter</div>';
+            }
+        }
+
+        function openFramePreview(sessionId, filterId, frameNumber) {
+            // Öffne Frame-Preview Modal
+            const modal = document.getElementById('frame-preview-modal');
+            const img = document.getElementById('frame-preview-image');
+            const frameNumberSpan = document.getElementById('frame-number');
+            const frameStatusSpan = document.getElementById('frame-status');
+            const frameSubfiltersDiv = document.getElementById('frame-subfilters');
+            
+            if (!modal || !img) {
+                console.error('Frame-Preview Modal nicht gefunden');
+                return;
+            }
+            
+            // Frame-Bild laden (Original-Auflösung für Fullscreen)
+            const imageUrl = `/api/pipeline/frames/image/${sessionId}/${filterId}/${frameNumber}/original`;
+            img.src = imageUrl;
+            
+            // Frame-Info setzen (vereinfacht - in Produktion würde man die Frame-Daten vom Backend abrufen)
+            frameNumberSpan.textContent = frameNumber;
+            frameStatusSpan.textContent = 'Wird geladen...';
+            frameSubfiltersDiv.innerHTML = '';
+            
+            // Modal anzeigen
+            modal.style.display = 'block';
+            
+            // Frame-Daten laden
+            loadFrameData(sessionId, filterId, frameNumber);
+        }
+
+        function loadFrameData(sessionId, filterId, frameNumber) {
+            // Ziel-Container jedes Mal im eigenen Scope ermitteln
+            const frameSubfiltersDiv = document.getElementById('frame-subfilters');
+            // Lade Frame-Daten vom Backend
+            fetch(`/api/pipeline/frames/all/${sessionId}/${filterId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.ok && data.frames) {
+                        const frame = data.frames.find(f => f.frame_number === frameNumber);
+                        if (frame) {
+                            document.getElementById('frame-status').textContent = frame.accepted ? 'Akzeptiert' : 'Abgelehnt';
+                            document.getElementById('frame-status').className = frame.accepted ? 'accepted' : 'rejected';
+                            // Liste der Subfilterwerte anzeigen (Triage)
+                            if (frameSubfiltersDiv && frame.sub_filter_results && typeof frame.sub_filter_results === 'object') {
+                                const items = Object.entries(frame.sub_filter_results)
+                                  .map(([name, res]) => {
+                                      const val = (res && typeof res.value === 'number') ? res.value.toFixed(3) : '-';
+                                      const thrMin = (res && typeof res.threshold_min === 'number') ? res.threshold_min.toFixed(3) : '';
+                                      const thrMax = (res && typeof res.threshold_max === 'number') ? res.threshold_max.toFixed(3) : '';
+                                      const statusIcon = (res && res.accepted) ? '✓' : '✗';
+                                      return `<div class="subfilter-row ${res && res.accepted ? 'accepted' : 'rejected'}">
+                                          <span class="name">${name}</span>
+                                          <span class="value">${val}</span>
+                                          <span class="thr">${thrMin}${thrMin && thrMax ? ' / ' : ''}${thrMax}</span>
+                                          <span class="status">${statusIcon}</span>
+                                      </div>`;
+                                  }).join('');
+                                frameSubfiltersDiv.innerHTML = items || '<div class="no-subfilters">Keine Subfilter-Daten</div>';
+                            } else {
+                                if (frameSubfiltersDiv) frameSubfiltersDiv.innerHTML = '<div class="no-subfilters">Keine Subfilter-Daten</div>';
+                            }
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Fehler beim Laden der Frame-Daten:', error);
+                    document.getElementById('frame-status').textContent = 'Fehler';
+                });
+        }
+
+        function closeFramePreview() {
+            const modal = document.getElementById('frame-preview-modal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Modal schließen bei Klick außerhalb
+        window.onclick = function(event) {
+            const modal = document.getElementById('frame-preview-modal');
+            if (event.target === modal) {
+                closeFramePreview();
+            }
+        }
+
+        // Frame-Analyse Tab Funktionen
+        function loadAllFrameBlocks() {
+            const content = document.getElementById('frame-analysis-content');
+            if (!content) return;
+            
+            // Lade aktuelle Pipeline-Konfiguration
+            fetch('/api/pipeline/config')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.blocks) {
+                        renderFrameAnalysisBlocks(data.blocks);
+                    }
+                })
+                .catch(error => {
+                    console.error('Fehler beim Laden der Pipeline-Konfiguration:', error);
+                    showNotification('Fehler beim Laden der Pipeline-Konfiguration', 'error');
+                });
+        }
+
+        function renderFrameAnalysisBlocks(blocks) {
+            const content = document.getElementById('frame-analysis-content');
+            if (!content) return;
+            
+            // Filtere nur Triage und AI Filter-Blöcke
+            const filterBlocks = blocks.filter(block => 
+                (block.type === 'filter' || block.type === 'ai') && 
+                block.enabled !== false
+            );
+            
+            if (filterBlocks.length === 0) {
+                content.innerHTML = `
+                    <div class="empty-frame-analysis">
+                        <div class="empty-icon">🔍</div>
+                        <div class="empty-text">Keine Filter-Blöcke gefunden</div>
+                        <div class="empty-description">Fügen Sie Triage- oder AI-Filter zur Pipeline hinzu</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            filterBlocks.forEach(block => {
+                html += generateFrameAnalysisBlock(block);
+            });
+            
+            content.innerHTML = html;
+        }
+
+        function generateFrameAnalysisBlock(block) {
+            // Verwende die echte Block-ID oder generiere eine konsistente
+            const blockId = block.id || `block_${block.type}_${Date.now()}`;
+            
+            return `
+                <div class="frame-analysis-block" data-block-id="${blockId}">
+                    <div class="block-header">
+                        <h4>${block.name || block.type} - ${block.type.toUpperCase()}</h4>
+                        <button class="btn btn-primary" onclick="loadBlockFrames('${blockId}')">
+                            📥 Frames laden
+                        </button>
+                    </div>
+                    
+                    <div class="frames-grid" id="frames-grid-${blockId}">
+                        <div class="loading-frames">
+                            <div class="loading-text">Klicken Sie auf "Frames laden" um die Frame-Previews zu sehen</div>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-summary-table" id="filter-summary-${blockId}">
+                        <!-- Filter-Übersicht wird hier dynamisch eingefügt -->
+                    </div>
+                </div>
+            `;
+        }
+
+        function loadBlockFrames(blockId) {
+            const framesGrid = document.getElementById(`frames-grid-${blockId}`);
+            if (!framesGrid) return;
+            
+            // Lade aktuelle Session-ID
+            fetch('/api/pipeline/status')
+                .then(response => response.json())
+                .then(status => {
+                    if (status.session_id) {
+                        loadFramesForBlock(blockId, status.session_id);
+                    } else {
+                        showNotification('Keine aktive Session gefunden', 'warning');
+                    }
+                })
+                .catch(error => {
+                    console.error('Fehler beim Abrufen der Session-ID:', error);
+                    showNotification('Fehler beim Abrufen der Session-ID', 'error');
+                });
+        }
+
+        function loadFramesForBlock(blockId, sessionId) {
+            const framesGrid = document.getElementById(`frames-grid-${blockId}`);
+            if (!framesGrid) return;
+            
+            framesGrid.innerHTML = '<div class="loading-frames"><div class="loading-text">Frames werden geladen...</div></div>';
+            
+            // Debug-Log für Session-ID und Block-ID
+            console.log('Loading frames for block:', blockId, 'session:', sessionId);
+            
+            // Lade Frames für diesen Block
+            fetch(`/api/pipeline/frames/all/${sessionId}/${blockId}?limit=100`)
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Frame data received:', data);
+                    if (data.ok && data.frames) {
+                        // Füge Session-ID zu jedem Frame hinzu
+                        data.frames.forEach(frame => {
+                            frame.session_id = sessionId;
+                        });
+                        renderBlockFrames(blockId, data.frames, sessionId);
+                        renderFilterSummaryTable(blockId, data.frames);
+                    } else {
+                        framesGrid.innerHTML = '<div class="no-frames">Keine Frames für diesen Block gefunden</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Fehler beim Laden der Frames:', error);
+                    framesGrid.innerHTML = '<div class="error-frames">Fehler beim Laden der Frames</div>';
+                });
+        }
+
+        function renderBlockFrames(blockId, frames, sessionId) {
+            const framesGrid = document.getElementById(`frames-grid-${blockId}`);
+            if (!framesGrid) return;
+            
+            if (frames.length === 0) {
+                framesGrid.innerHTML = '<div class="no-frames">Keine Frames verfügbar</div>';
+                return;
+            }
+            
+            let html = '';
+            frames.forEach(frame => {
+                const statusClass = frame.accepted ? 'accepted' : 'rejected';
+                const statusIcon = frame.accepted ? '✓' : '✗';
+                const currentSessionId = sessionId || frame.session_id || getCurrentSessionId();
+                const currentBlockId = blockId || getCurrentFilterId();
+                
+                // Bestimme Anzeigewert: TRIAGE → Mittelwert Subfilter; sonst frame.value
+                let displayValue = null;
+                if (frame && frame.sub_filter_results && typeof frame.sub_filter_results === 'object') {
+                    const vals = Object.values(frame.sub_filter_results)
+                        .map(v => Number(v && v.value))
+                        .filter(n => Number.isFinite(n));
+                    if (vals.length) {
+                        displayValue = vals.reduce((a,b) => a + b, 0) / vals.length;
+                    }
+                }
+                if (displayValue === null || displayValue === undefined) {
+                    displayValue = (typeof frame.value === 'number') ? frame.value : null;
+                }
+                const displayValueText = (displayValue !== null && displayValue !== undefined) ? displayValue.toFixed(3) : '-';
+                
+                // Downscaled Preview-URL
+                const previewUrl = `/api/pipeline/frames/image/${currentSessionId}/${currentBlockId}/${frame.frame_number}`;
+                
+                html += `
+                    <div class="frame-tile ${statusClass}" 
+                         onclick="openFramePreview('${currentSessionId}', '${currentBlockId}', ${frame.frame_number})">
+                        <div class="frame-tile-image">
+                            <img src="${previewUrl}" alt="Frame ${frame.frame_number}" class="frame-tile-thumbnail" 
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                 onload="this.style.display='block'; this.nextElementSibling.style.display='none';">
+                            <div class="frame-thumbnail-placeholder" style="display: flex;">
+                                <div class="frame-number">#${frame.frame_number}</div>
+                                <div class="frame-value">${displayValueText}</div>
+                                <div class="frame-status">${statusIcon}</div>
+                            </div>
+                        </div>
+                        <div class="frame-tile-info">
+                            <span class="frame-number">#${frame.frame_number}</span>
+                            <span class="frame-value">Wert: ${displayValueText}</span>
+                        </div>
+                        <div class="frame-filter-results">
+                            <span class="filter-result ${statusClass}">${statusIcon} ${currentBlockId}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            framesGrid.innerHTML = html;
+        }
+
+        function renderFilterSummaryTable(blockId, frames) {
+            const summaryTable = document.getElementById(`filter-summary-${blockId}`);
+            if (!summaryTable) return;
+            
+            if (frames.length === 0) {
+                summaryTable.innerHTML = '<div class="no-summary">Keine Filter-Informationen verfügbar</div>';
+                return;
+            }
+            
+            // Prüfe ob es sich um einen Triage-Filter handelt (hat Sub-Filter)
+            const firstFrame = frames[0];
+            const hasSubFilters = firstFrame && firstFrame.sub_filter_results && Object.keys(firstFrame.sub_filter_results).length > 0;
+            
+            if (hasSubFilters) {
+                // Erstelle detaillierte Sub-Filter Tabelle
+                summaryTable.innerHTML = generateSubFilterAnalysisTable(frames);
+            } else {
+                // Standard-Filter-Übersicht
+            const acceptedFrames = frames.filter(f => f.accepted).length;
+            const rejectedFrames = frames.filter(f => !f.accepted).length;
+            const avgValue = frames.reduce((sum, f) => sum + f.value, 0) / frames.length;
+            
+            let html = `
+                <h5>Filter-Übersicht</h5>
+                <table class="filter-summary-table">
+                    <thead>
+                        <tr>
+                            <th>Filter</th>
+                            <th>Schwellenwert</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>${blockId}</td>
+                            <td>Durchschnitt: ${avgValue.toFixed(3)}</td>
+                            <td>
+                                <span class="filter-result accepted">✓ ${acceptedFrames}</span>
+                                <span class="filter-result rejected">✗ ${rejectedFrames}</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            
+            summaryTable.innerHTML = html;
+            }
+        }
+        
+        function generateSubFilterAnalysisTable(frames) {
+            if (!frames || frames.length === 0) return '<div class="no-summary">Keine Frames verfügbar</div>';
+            
+            // Sammle alle Sub-Filter aus den Frames
+            const subFilters = new Set();
+            frames.forEach(frame => {
+                if (frame.sub_filter_results) {
+                    Object.keys(frame.sub_filter_results).forEach(filterName => {
+                        subFilters.add(filterName);
+                    });
+                }
+            });
+            
+            if (subFilters.size === 0) {
+                return '<div class="no-summary">Keine Sub-Filter-Informationen verfügbar</div>';
+            }
+            
+            let html = `
+                <h5>Sub-Filter Analyse</h5>
+                <div class="sub-filter-analysis-container">
+                    <table class="sub-filter-analysis-table">
+                        <thead>
+                            <tr>
+                                <th>Sub-Filter</th>
+                                <th>Schwellenwert</th>
+                                <th>Frame-Werte</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            // AI-spezifische schlanke Tabelle: accepted, model_type, inference_time_ms
+            const rows = [
+                {
+                    name: 'accepted',
+                    compute: (ff) => {
+                        const total = ff.length;
+                        const accepted = ff.filter(f => !!f.accepted).length;
+                        return { text: `0/${total}`, class: 'all-rejected', min:'0.000', max:'0.000', mean:'0.000', total, accepted };
+                    }
+                },
+                {
+                    name: 'model_type',
+                    compute: (ff) => {
+                        const types = new Set(ff.map(f => f.model_type).filter(Boolean));
+                        return { text: `${types.size > 0 ? Array.from(types).join(', ') : 'N/A'}`, class: 'partially-accepted', min:'NaN', max:'NaN', mean:'NaN' };
+                    }
+                },
+                {
+                    name: 'inference_time_ms',
+                    compute: (ff) => {
+                        const vals = ff.map(f => Number(f.inference_time_ms)).filter(v => Number.isFinite(v));
+                        const min = vals.length ? Math.min(...vals).toFixed(0) : 'NaN';
+                        const max = vals.length ? Math.max(...vals).toFixed(0) : 'NaN';
+                        const mean = vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(0) : 'NaN';
+                        return { text: '', class: 'partially-accepted', min, max, mean };
+                    }
+                }
+            ];
+
+            rows.forEach(r => {
+                const res = r.compute(frames);
+                html += `
+                    <tr class="sub-filter-row">
+                        <td><strong>${r.name}</strong></td>
+                        <td>N/A</td>
+                        <td>Min: ${res.min}<br>Max: ${res.max}<br>Mean: ${res.mean}</td>
+                        <td><span class="filter-status ${res.class}">${res.text || ''}</span></td>
+                    </tr>`;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function clearFrameAnalysis() {
+            const content = document.getElementById('frame-analysis-content');
+            if (content) {
+                content.innerHTML = `
+                    <div class="empty-frame-analysis">
+                        <div class="empty-icon">🔍</div>
+                        <div class="empty-text">Keine Frame-Analyse</div>
+                        <div class="empty-description">Laden Sie Frames, um sie zu analysieren</div>
+                    </div>
+                `;
+            }
+            showNotification('Frame-Analyse wurde gelöscht', 'info');
+        }
+
+        function startRuntimeTimer() {
+            runtimeInterval = setInterval(updateRuntime, 1000);
+        }
+
+        function stopRuntimeTimer() {
+            if (runtimeInterval) {
+                clearInterval(runtimeInterval);
+                runtimeInterval = null;
+            }
+        }
+
+        function updateRuntime() {
+            if (!startTime) return;
+            
+            const elapsed = Date.now() - startTime;
+            const hours = Math.floor(elapsed / 3600000);
+            const minutes = Math.floor((elapsed % 3600000) / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            
+            const runtime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('runtime').textContent = runtime;
+        }
+
+        function updateStatus(status) {
+            const statusElement = document.querySelector('#pipeline-status');
+            if (statusElement) {
+                const statusTexts = {
+                    'running': 'Läuft',
+                    'stopped': 'Gestoppt',
+                    'ready': 'Bereit'
+                };
+                statusElement.textContent = statusTexts[status] || 'Unbekannt';
+            }
+        }
+
+        // Export-Options-Modal und Bundle-Export
+        function openExportOptions() {
+            const sessionId = getCurrentSessionId();
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.id = 'export-options-modal';
+            modal.innerHTML = `
+                <div class="modal-content modal-large">
+                    <div class="modal-header"><h3>📦 Export-Optionen</h3></div>
+                    <div class="modal-body">
+                        <div class="field"><label><input type="checkbox" id="opt-all-frames"> Alle Frames exportieren</label></div>
+                        <div class="field"><label><input type="checkbox" id="opt-triage" checked> Triage-Zusammenfassung (Top/Bottom/Median/Mean)</label></div>
+                        <div class="field"><label><input type="checkbox" id="opt-ai" checked> AI-Zusammenfassung (pro Modell)</label></div>
+                        <div class="field"><label>Top/Bottom/Median/Mean: X <input type="number" id="opt-topn" value="5" min="1" style="width:80px"></label></div>
+                        <div class="field"><label><input type="checkbox" id="opt-final" checked> Am Pipeline-Ende akzeptierte Frames</label></div>
+                        <div class="field"><label><input type="checkbox" id="opt-csv" checked> CSV exportieren</label></div>
+                        <div class="field-help">Aktuelle Session: <strong>${sessionId}</strong></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="closeExportOptions()">Abbrechen</button>
+                        <button class="btn btn-primary" onclick="startBundleExport()">Export starten</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(modal);
+            modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+        }
+        function closeExportOptions() {
+            const m = document.getElementById('export-options-modal');
+            if (m) m.remove();
+        }
+        async function startBundleExport() {
+            const sessionId = getCurrentSessionId();
+            const payload = {
+                session_id: sessionId,
+                include_all_frames: document.getElementById('opt-all-frames').checked,
+                include_triage_summary: document.getElementById('opt-triage').checked,
+                include_ai_summary: document.getElementById('opt-ai').checked,
+                include_final_accepted: document.getElementById('opt-final').checked,
+                include_csv: document.getElementById('opt-csv').checked,
+                top_n: parseInt(document.getElementById('opt-topn').value || '5', 10)
+            };
+            try {
+                showNotification('Export wird vorbereitet...', 'info');
+                const res = await fetch('/api/pipeline/export/bundle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Export fehlgeschlagen');
+                const blob = await res.blob();
+                const name = `session_${sessionId}_export_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.zip`;
+                downloadFile(blob, name);
+                closeExportOptions();
+                showNotification('✅ Export erstellt', 'success');
+            } catch (e) {
+                console.error(e);
+                showNotification('❌ Export-Fehler', 'error');
+            }
+        }
+        
+        async function showFileExplorerDialog() {
+            return new Promise((resolve) => {
+                const modal = document.createElement('div');
+                modal.className = 'modal-overlay';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>📁 Speicherort wählen</h3>
+                        </div>
+                        <div class="modal-body">
+                            <p>Wählen Sie den Speicherort für die Export-Datei:</p>
+                            <div class="file-explorer-options">
+                                <button class="btn btn-primary" onclick="selectDownloadFolder(this)">
+                                    📥 Download-Ordner verwenden
+                                </button>
+                                <button class="btn btn-secondary" onclick="selectCustomFolder(this)">
+                                    📁 Anderen Ordner wählen
+                                </button>
+                            </div>
+                            <div class="selected-path" id="selected-path" style="display: none;">
+                                <strong>Gewählter Pfad:</strong> <span id="path-display"></span>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" onclick="cancelFileSelection()">Abbrechen</button>
+                            <button class="btn btn-primary" id="confirm-path-btn" onclick="confirmFileSelection()" disabled>
+                                Bestätigen
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                // Globale Variablen für die Auswahl
+                window.selectedExportPath = null;
+                window.fileSelectionModal = modal;
+                
+                // Event-Handler
+                window.selectDownloadFolder = function(button) {
+                    window.selectedExportPath = 'downloads';
+                    document.getElementById('path-display').textContent = 'Download-Ordner';
+                    document.getElementById('selected-path').style.display = 'block';
+                    document.getElementById('confirm-path-btn').disabled = false;
+                    button.classList.add('selected');
+                    button.parentElement.querySelector('.btn-secondary').classList.remove('selected');
+                };
+                
+                window.selectCustomFolder = function(button) {
+                    // Für Browser ohne File System Access API
+                    if (!('showDirectoryPicker' in window)) {
+                        showNotification('Datei-Explorer nicht verfügbar in diesem Browser. Verwende Download-Ordner.', 'warning');
+                        window.selectDownloadFolder(button);
+                        return;
+                    }
+                    
+                    window.showDirectoryPicker().then(handle => {
+                        window.selectedExportPath = handle.name;
+                        document.getElementById('path-display').textContent = handle.name;
+                        document.getElementById('selected-path').style.display = 'block';
+                        document.getElementById('confirm-path-btn').disabled = false;
+                        button.classList.add('selected');
+                        button.parentElement.querySelector('.btn-primary').classList.remove('selected');
+                    }).catch(error => {
+                        if (error.name !== 'AbortError') {
+                            console.error('Directory picker error:', error);
+                            showNotification('Fehler beim Auswählen des Ordners', 'error');
+                        }
+                    });
+                };
+                
+                window.cancelFileSelection = function() {
+                    window.selectedExportPath = null;
+                    modal.remove();
+                    resolve(null);
+                };
+                
+                window.confirmFileSelection = function() {
+                    const path = window.selectedExportPath;
+                    modal.remove();
+                    resolve(path);
+                };
+            });
+        }
+        
+        function downloadFile(blob, fileName) {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            showNotification('✅ Export erfolgreich abgeschlossen!', 'success');
+        }
+
+        function clearResults() {
+            if (confirm('Alle Ergebnisse wirklich löschen?')) {
+                document.getElementById('results-grid').innerHTML = `
+                    <div class="empty-results">
+                        <div class="empty-icon">📷</div>
+                        <div class="empty-text">Keine Ergebnisse</div>
+                        <div class="empty-description">Starten Sie die Pipeline, um Frames zu analysieren</div>
+                    </div>
+                `;
+                showNotification('Ergebnisse gelöscht', 'success');
+            }
+        }
+
+        // Tab-Funktionen
+        function switchTab(tabName) {
+            // Entferne active-Klasse von allen Tab-Buttons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Entferne active-Klasse von allen Tab-Contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Füge active-Klasse zum gewählten Tab-Button hinzu
+            const activeButton = document.querySelector(`.tab-button[data-tab="${tabName}"]`);
+            if (activeButton) {
+                activeButton.classList.add('active');
+            }
+            
+            // Füge active-Klasse zum gewählten Tab-Content hinzu
+            const activeContent = document.getElementById(`tab-${tabName}`);
+            if (activeContent) {
+                activeContent.classList.add('active');
+            }
+            
+            // Speichere aktiven Tab im localStorage
+            localStorage.setItem('activeTab', tabName);
+        }
+
+        // Lade gespeicherten Tab beim Start
+        function loadActiveTab() {
+            const savedTab = localStorage.getItem('activeTab');
+            if (savedTab) {
+                switchTab(savedTab);
+            }
+        }
+
+        // Utility-Funktionen
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function showVideoSourceModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>⚠️ Video-Quelle erforderlich</h3>
+                    </div>
+                    <div class="modal-body">
+                        <p>Um die Pipeline zu starten, benötigen Sie eine Video-Quelle:</p>
+                        <ul>
+                            <li>Laden Sie ein Video über den Upload-Bereich hoch</li>
+                            <li>Oder konfigurieren Sie einen Import-Block mit einer gültigen Video-Datei</li>
+                        </ul>
+                        <p><strong>Unterstützte Formate:</strong> .mp4, .avi, .mov, .mkv</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-primary" onclick="this.closest('.modal-overlay').remove()">
+                            Verstanden
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Schließe Modal bei Klick außerhalb
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+
+        function showAbout() {
+            alert('Keyframe Pipeline v2.0\n\nModulare Video-Analyse mit intuitiver Konfiguration.\n\nEntwickelt für professionelle Video-Verarbeitung.');
+        }
+
+        function showHelp() {
+            alert('Hilfe:\n\n1. Konfigurieren Sie Ihre Pipeline mit Drag-and-Drop\n2. Fügen Sie Filter und AI-Modelle hinzu\n3. Speichern Sie Presets für wiederkehrende Konfigurationen\n4. Starten Sie die Pipeline und analysieren Sie Videos');
+        }
+
+        function showSettings() {
+            alert('Einstellungen:\n\nHier können Sie erweiterte Einstellungen konfigurieren.\n\n(Funktion wird in zukünftigen Versionen implementiert)');
+        }
+
+        // Event Listeners für Keyboard Shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch (e.key) {
+                    case 's':
+                        e.preventDefault();
+                        if (pipelineBuilder) {
+                            applyUIConfiguration();
+                        }
+                        break;
+                    case 'l':
+                        e.preventDefault();
+                        if (pipelineBuilder) {
+                            pipelineBuilder.loadPipeline();
+                        }
+                        break;
+                    case 'Enter':
+                        e.preventDefault();
+                        if (isRunning) {
+                            stopPipeline();
+                        } else {
+                            startPipeline();
+                        }
+                        break;
+                }
+            }
+        });
+
+        // WebSocket-Verbindung für Live-Updates (optional)
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            
+            try {
+                const ws = new WebSocket(wsUrl);
+                
+                ws.onopen = function() {
+                    console.log('WebSocket verbunden');
+                };
+                
+                ws.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    handleWebSocketMessage(data);
+                };
+                
+                ws.onclose = function() {
+                    console.log('WebSocket getrennt');
+                    // Reconnect nach 5 Sekunden
+                    setTimeout(connectWebSocket, 5000);
+                };
+                
+                ws.onerror = function(error) {
+                    console.error('WebSocket Fehler:', error);
+                };
+            } catch (error) {
+                console.error('Fehler beim Verbinden mit WebSocket:', error);
+            }
+        }
+
+        function handleWebSocketMessage(data) {
+            switch (data.type) {
+                case 'frame_processed':
+                    updateFrameCount(data.processed_frames);
+                    break;
+                case 'frame_kept':
+                    updateKeptFrames(data.kept_frames);
+                    break;
+                case 'fps_update':
+                    updateFPS(data.fps);
+                    break;
+                case 'result_frame':
+                    addResultFrame(data.frame_data);
+                    break;
+            }
+        }
+
+        function updateFrameCount(count) {
+            document.getElementById('processed-frames').textContent = count;
+        }
+
+        function updateKeptFrames(count) {
+            document.getElementById('kept-frames').textContent = count;
+        }
+
+        function updateFPS(fps) {
+            document.getElementById('current-fps').textContent = fps.toFixed(1);
+        }
+
+        function addResultFrame(frameData) {
+            const resultsGrid = document.getElementById('results-grid');
+            
+            // Entferne empty-state falls vorhanden
+            const emptyState = resultsGrid.querySelector('.empty-results');
+            if (emptyState) {
+                emptyState.remove();
+            }
+            
+            // Erstelle Frame-Element
+            const frameElement = document.createElement('div');
+            frameElement.className = 'result-frame';
+            frameElement.innerHTML = `
+                <img src="data:image/jpeg;base64,${frameData.image}" alt="Frame ${frameData.frame_number}">
+                <div class="frame-info">
+                    <div class="frame-number">Frame ${frameData.frame_number}</div>
+                    <div class="frame-score">Score: ${frameData.score.toFixed(3)}</div>
+                </div>
+            `;
+            
+            resultsGrid.appendChild(frameElement);
+        }
+
+        // Starte WebSocket-Verbindung
+        // connectWebSocket();
+    </script>
+</body>
+</html>

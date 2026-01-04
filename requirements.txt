@@ -1,0 +1,79 @@
+# Keyframe Pipeline v2.0 - Requirements
+# Modulare Video-Analyse mit intuitiver Konfiguration
+
+# Web Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# Data Validation & Serialization
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Computer Vision & Image Processing
+opencv-python==4.8.1.78
+Pillow==10.1.0
+av==12.1.0
+
+# Deep Learning
+torch==2.1.1
+torchvision==0.16.1
+torchaudio==2.1.1
+
+# Scientific Computing
+numpy==1.24.3
+scipy==1.11.4
+
+# Data Processing
+pandas==2.1.4
+
+# HTTP Client
+httpx==0.25.2
+requests==2.31.0
+
+# File Handling
+aiofiles==23.2.1
+pathlib2==2.3.7
+
+# Logging & Monitoring
+structlog==23.2.0
+psutil==5.9.6
+
+# Development & Testing
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+black==23.11.0
+flake8==6.1.0
+mypy==1.7.1
+
+# Optional: GPU Support (uncomment if needed)
+# torch==2.1.1+cu118 --index-url https://download.pytorch.org/whl/cu118
+# torchvision==0.16.1+cu118 --index-url https://download.pytorch.org/whl/cu118
+# torchaudio==2.1.1+cu118 --index-url https://download.pytorch.org/whl/cu118
+
+# Optional: Additional AI Models
+# transformers==4.36.2
+# timm==0.9.12
+# efficientnet-pytorch==0.7.1
+
+# Optional: Video Processing
+# ffmpeg-python==0.2.0
+# moviepy==1.0.3
+
+# Optional: Database Support
+# sqlalchemy==2.0.23
+# alembic==1.13.1
+# psycopg2-binary==2.9.9
+
+# Optional: Caching
+# redis==5.0.1
+# aioredis==2.0.1
+
+# Optional: WebSocket Support
+# websockets==12.0
+
+# Optional: Authentication
+# python-jose[cryptography]==3.3.0
+# passlib[bcrypt]==1.7.4
+# python-multipart==0.0.6

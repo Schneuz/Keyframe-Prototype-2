@@ -1,0 +1,106 @@
+{
+  "id": "high_quality_pipeline",
+  "name": "High Quality Pipeline",
+  "description": "Maximale Qualität mit allen Filtern und hohen Thresholds",
+  "created_at": "2025-01-10T19:33:00Z",
+  "blocks": [
+    {
+      "id": "source_1",
+      "name": "Video Source",
+      "type": "source",
+      "enabled": true,
+      "source_type": "file",
+      "source_path": "",
+      "downscale_enabled": true,
+      "downscale_width": 128,
+      "downscale_height": 72,
+      "period_ms": null
+    },
+    {
+      "id": "analysis_limit_1",
+      "name": "Frame Limit",
+      "type": "analysis_limit",
+      "enabled": true,
+      "max_frames": 20000
+    },
+    {
+      "id": "filter_1",
+      "name": "Quality Filters",
+      "type": "filter",
+      "enabled": true,
+      "top_k_enabled": true,
+      "top_k": 200,
+      "filters": [
+        {
+          "name": "MeanLuma",
+          "enabled": true,
+          "parameters": {
+            "min_y": 20.0,
+            "max_y": 240.0
+          }
+        },
+        {
+          "name": "VarLuma",
+          "enabled": true,
+          "parameters": {
+            "min_var": 10.0
+          }
+        },
+        {
+          "name": "Saturation",
+          "enabled": true,
+          "parameters": {
+            "min_sat": 25.0
+          }
+        },
+        {
+          "name": "FrameDiff",
+          "enabled": true,
+          "parameters": {
+            "diff_thr": 2.0,
+            "downscale": [128, 72]
+          }
+        },
+        {
+          "name": "HistogramPeaks",
+          "enabled": true,
+          "parameters": {
+            "bins": 16,
+            "peak_min_fraction": 0.15,
+            "max_peaks": 8
+          }
+        },
+        {
+          "name": "BlurVariance",
+          "enabled": true,
+          "parameters": {
+            "thr_small": 2000.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "ai_1",
+      "name": "Shot Boundary Detection",
+      "type": "ai",
+      "enabled": true,
+      "model_type": "shot_boundary",
+      "preprocessor_enabled": true,
+      "target_size": [224, 224],
+      "threshold": 0.25,
+      "top_k_enabled": true,
+      "top_k": 100
+    },
+    {
+      "id": "export_1",
+      "name": "Export",
+      "type": "export",
+      "enabled": true,
+      "mode": "ui_and_local",
+      "local_directory": "exports/sessions",
+      "image_format": "jpeg",
+      "include_metrics": true,
+      "include_filter_summary": true
+    }
+  ]
+}

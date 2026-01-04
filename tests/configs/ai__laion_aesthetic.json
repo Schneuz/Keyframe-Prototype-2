@@ -1,0 +1,66 @@
+{
+  "blocks": [
+    {
+      "id": "import-block",
+      "type": "import",
+      "name": "Import",
+      "enabled": true,
+      "config": {
+        "source_type": "file",
+        "source_path": "uploads\\camera 1 medium.mp4"
+      }
+    },
+    {
+      "id": "analysis-limit",
+      "type": "analysis_limit",
+      "name": "Limit",
+      "enabled": true,
+      "config": {
+        "max_frames": 100
+      }
+    },
+    {
+      "id": "ai_laion_aesthetic",
+      "type": "ai",
+      "name": "AI laion_aesthetic",
+      "enabled": true,
+      "config": {
+        "ai_filters": [
+          {
+            "name": "laion_aesthetic",
+            "threshold": 0.4,
+            "clip_model": "ViT-L/14",
+            "clip_pretrained": "laion2b_s32b_b82k",
+            "regressor_dim": 768,
+            "preprocess": {
+              "resize_to": 224,
+              "normalize": "openclip",
+              "colorspace": "rgb",
+              "deblur": false,
+              "vid_stride": 1
+            }
+          }
+        ],
+        "device": "auto",
+        "use_original_frame": false
+      }
+    },
+    {
+      "id": "export",
+      "type": "export",
+      "name": "Export",
+      "enabled": true,
+      "config": {
+        "mode": "ui_and_local",
+        "local_directory": "exports\\placeholder",
+        "include_metrics": true,
+        "include_filter_summary": true,
+        "image_format": "jpeg"
+      }
+    }
+  ],
+  "metadata": {
+    "version": "2.0",
+    "created_at": "2025-11-03T19:23:35.169861"
+  }
+}

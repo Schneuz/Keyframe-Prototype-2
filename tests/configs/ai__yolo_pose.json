@@ -1,0 +1,64 @@
+{
+  "blocks": [
+    {
+      "id": "import-block",
+      "type": "import",
+      "name": "Import",
+      "enabled": true,
+      "config": {
+        "source_type": "file",
+        "source_path": "uploads\\camera 1 medium.mp4"
+      }
+    },
+    {
+      "id": "analysis-limit",
+      "type": "analysis_limit",
+      "name": "Limit",
+      "enabled": true,
+      "config": {
+        "max_frames": 100
+      }
+    },
+    {
+      "id": "ai_yolo_pose",
+      "type": "ai",
+      "name": "AI yolo_pose",
+      "enabled": true,
+      "config": {
+        "ai_filters": [
+          {
+            "name": "yolo_pose",
+            "threshold": 0.3,
+            "model_path": "yolov8n-pose.pt",
+            "conf": 0.25,
+            "imgsz": 640,
+            "preprocess": {
+              "resize_to": 640,
+              "colorspace": "rgb",
+              "vid_stride": 2
+            }
+          }
+        ],
+        "device": "auto",
+        "use_original_frame": false
+      }
+    },
+    {
+      "id": "export",
+      "type": "export",
+      "name": "Export",
+      "enabled": true,
+      "config": {
+        "mode": "ui_and_local",
+        "local_directory": "exports\\placeholder",
+        "include_metrics": true,
+        "include_filter_summary": true,
+        "image_format": "jpeg"
+      }
+    }
+  ],
+  "metadata": {
+    "version": "2.0",
+    "created_at": "2025-11-03T19:23:35.173379"
+  }
+}

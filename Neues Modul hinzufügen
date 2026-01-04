@@ -1,0 +1,87 @@
+1) Architekturüberblick: wie ein Modell sichtbar wird
+Backend‑Registrierung:
+Modelle leben unter backend/models/.
+Jedes Modell ist eine Klasse, die von BaseModel erbt und mit @register_model("name", parameters={...}) registriert wird.
+WICHTIG: Die Modellklasse MUSS @classmethod get_parameter_schema() implementieren. Ohne diese Methode schlägt die Registrierung mit AttributeError … has no attribute 'get_parameter_schema' fehl.
+Auto‑Import:
+Damit ein Modell zur Laufzeit registriert wird, muss das Modul in backend/models/__init__.py importiert werden.
+API/Frontend:
+Die UI lädt Modelle dynamisch über GET /api/models/available. Keine UI‑Anpassung nötig, wenn das Model korrekt in der Registry ist.
+Das Einstellungsfenster im UI wird aus den Parametern der Registry generiert (bereits implementiert).
+2) Minimal‑Beispiel: Neues Modell anlegen
+Erstellen Sie z. B. backend/models/my_model.py:
+from typing import Dict, Any, Listimport torchimport torch.nn as nn  # falls benötigtfrom .registry import BaseModel, ModelParameter, register_model# 1) Registrierung mit Namen, Parameter-Defaults, Beschreibung und Kategorie@register_model(    "my_model",    {        "threshold": {"type": "float", "default": 0.5, "min": 0.0, "max": 1.0, "description": "Akzeptanz-Schwelle"},        "feat_dim": {"type": "int", "default": 128, "min": 16, "max": 2048, "description": "Feature-Dimension"}    },    description="Beispielmodell für die Keyframe-Pipeline",    category="demo")class MyModel(BaseModel):    # 2) Pflicht: Parameterschema bereitstellen (vom Decorator gelesen und ggf. überschrieben)    @classmethod    def get_parameter_schema(cls) -> Dict[str, ModelParameter]:        return {            "threshold": ModelParameter(                name="threshold", type="float", default=0.5,                min_value=0.0, max_value=1.0, description="Akzeptanz-Schwelle"            ),            "feat_dim": ModelParameter(                name="feat_dim", type="int", default=128,                min_value=16, max_value=2048, description="Feature-Dimension"            ),        }    # 3) Modell erstellen (schwere Imports hier prüfen und Fehler erklärbar werfen)    def _create_model(self) -> nn.Module:        # Beispielnetz (oder laden Sie externe Gewichte)        return nn.Identity()    # 4) Preprocessing – Eingabe für das Modell vorbereiten    def _preprocess(self, batch: torch.Tensor) -> torch.Tensor:        # Erwartet wird i.d.R. Float in [0,1]        if batch.dtype != torch.float32:            batch = batch.float()        return batch    # 5) Postprocessing – Ausgabe in das Registry-Format bringen    def _postprocess(self, output: torch.Tensor) -> Dict[str, Any]:        # Beispiel: Schwelle anwenden        scores = torch.rand(output.shape[0])  # Dummy        preds = (scores > self.threshold).float()        return {"scores": scores, "predictions": preds}
+Dann backend/models/__init__.py um den Import ergänzen:
+from . import sbd, aesthetic, laion_aesthetic, motion, yolo, my_model
+Abhängigkeiten ggf. in requirements.txt ergänzen.
+3) Abhängigkeiten sauber handhaben (Lessons learned)
+Schwere/optionale Bibliotheken (z. B. open_clip, ultralytics, opencv-contrib-python) NICHT beim Modul‑Import hard‑failen lassen.
+Besser: Import in _create_model() kapseln und bei Fehlen einen klaren RuntimeError("… bitte 'pip install …'") werfen.
+So bleibt die Registry und /api/models/available nutzbar, auch wenn eine optionale Abhängigkeit noch fehlt.
+Beispiele aus dem Projekt:
+laion_aesthetic: nutzt open_clip. Fehlende Lib → RuntimeError erst beim Laden.
+yolo_*: nutzt ultralytics. Fehlende Lib → RuntimeError erst beim Laden.
+tvl1_motion: braucht opencv-contrib-python (TV‑L1). Fehlende Funktionen → RuntimeError erst beim Laden.
+4) Frontend/Modal funktioniert automatisch
+Das Dropdown und das Einstellungsmodal für AI‑Modelle werden aus /api/models/available gespeist.
+Die Parameter (Name, Typ, Default, Min/Max, Beschreibung) werden dynamisch angezeigt – keine UI‑Anpassung notwendig.
+Voraussetzung: Das Modell ist in der Registry sichtbar und korrekt importiert.
+5) Pipeline‑Integration: Modellname muss passen
+Die Pipeline erzeugt Modelle über die Registry. In backend/core/pipeline.py wird z. B. so instanziiert:
+    def _build_ai(self, ai_block: AIBlockConfig) -> None:        """Erstellt die AI-Komponenten."""        # Erstelle den Preprocessor für AI (lazy import)        if ai_block.preprocessor_enabled:            if _ensure_torch_deps():                from .preprocess import TorchPreprocessor  # local import                self.preprocessor = TorchPreprocessor(size=ai_block.target_size)            else:                self.preprocessor = None        # Erstelle das AI-Modell        if ai_block.model_type == "shot_boundary":            if _ensure_torch_deps():                # Erzeuge Modell über Registry                registry = ModelRegistry()                self.model = registry.create_model_instance(                    "shot_boundary", threshold=getattr(ai_block, "threshold", 0.3)                )            else:                self.model = None
+Wenn Sie ein neues Modell z. B. my_model anbieten, stellen Sie sicher, dass ai_block.model_type im UI/Config auf diesen Namen gesetzt wird. Das UI nutzt die Registry‑Namen direkt.
+6) Checkliste: Schritte für ein neues Modell
+Datei anlegen unter backend/models/<name>.py.
+Klasse von BaseModel ableiten, @register_model("name", {...}) setzen.
+get_parameter_schema() implementieren.
+_create_model(), _preprocess(), _postprocess() implementieren; ggf. infer() überschreiben, wenn Sie volle Kontrolle brauchen.
+In backend/models/__init__.py das Modul importieren.
+Abhängigkeiten in requirements.txt eintragen (falls nötig).
+Server neu starten:
+Erwartete Logzeile: „Modell‑Registry initialisiert: <N> Modelle geladen“.
+Verifizieren:
+GET /api/models/available → Ihr Modell muss in der JSON stehen.
+UI öffnen → Dropdown enthält Ihr Modell, Modal zeigt Parameter.
+Testlauf starten und Fehler/Logs beobachten.
+7) Typische Fehler und schnelle Lösungen (aus dem Verlauf)
+Fehler: AttributeError: type object 'X' has no attribute 'get_parameter_schema'
+Ursache: get_parameter_schema() fehlt.
+Lösung: Methode hinzufügen (siehe Vorlagen oben).
+Modelle erscheinen nicht im UI
+Ursache: Modul ist nicht in backend/models/__init__.py importiert → Auto‑Registrierung passiert nicht.
+Lösung: Import ergänzen, Server neu starten.
+ImportError bei schweren Paketen beim Start
+Ursache: Harte Imports beim Modul‑Import.
+Lösung: Import in _create_model() verschieben; bei Abwesenheit RuntimeError mit Install‑Hinweis.
+404 in Konsole für /.well-known/appspecific/...
+Unkritisch; DevTools/PWA‑Probe des Browsers. Kann ignoriert werden.
+Nur 2 Modelle geladen
+Ursache: Es wurden nur sbd und aesthetic importiert.
+Lösung: Zusätzliche Modellmodule in backend/models/__init__.py aufnehmen (z. B. laion_aesthetic, motion, yolo, …).
+av Importfehler (PyAV)
+Lösung: av zu requirements.txt hinzufügen (av==12.1.0) und installieren.
+8) Parametertypen und UI‑Darstellung
+Unterstützte Typen (werden im Modal korrekt gerendert):
+float → <input type="number" step="0.01"> mit Min/Max
+int → <input type="number" step="1"> mit Min/Max
+bool → Toggle/Checkbox
+str → Textfeld
+list → Frei, ggf. String repräsentieren oder spezifisches UI erweitern
+Achten Sie darauf, Min/Max/Default/Description im Schema sinnvoll zu setzen – das UI zeigt diese Hinweise an.
+9) Vorlagen/Boilerplates
+Import in backend/models/__init__.py:
+from . import sbd, aesthetic, laion_aesthetic, motion, yolo, my_model
+register_model + Schema‑Methode (Muster):
+@register_model("my_model", { ... }, description="...", category="...")class MyModel(BaseModel):    @classmethod    def get_parameter_schema(cls) -> Dict[str, ModelParameter]:        return {            # alle Parameter als ModelParameter        }
+10) Verifikation und Smoke‑Tests
+Start:
+python main.py
+Erwartete Logs:
+„Filter‑Registry initialisiert: 6 Filter geladen“
+„Modell‑Registry initialisiert: X Modelle geladen“ (X inkl. neuer Modelle)
+API:
+curl http://127.0.0.1:8000/api/models/available
+UI:
+Modal → AI‑Filter → Dropdown zeigt neue Modelle
+Klick auf ⚙ zeigt dynamische Parameter
+Damit haben Sie eine robuste Vorgehensweise, um neue Modelle konsistent zu integrieren und typische Fehler zu vermeiden. Wenn Sie möchten, formatiere ich das als Markdown‑Dokument zum direkten Einchecken (z. B. ai_analysis/07_impl_models.md).

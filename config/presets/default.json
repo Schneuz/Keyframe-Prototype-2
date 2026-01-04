@@ -1,0 +1,90 @@
+{
+  "id": "default_pipeline",
+  "name": "Default Pipeline",
+  "description": "Standard-Pipeline mit ausgewogenen Einstellungen",
+  "created_at": "2025-01-10T19:33:00Z",
+  "blocks": [
+    {
+      "id": "source_1",
+      "name": "Video Source",
+      "type": "source",
+      "enabled": true,
+      "source_type": "file",
+      "source_path": "",
+      "downscale_enabled": true,
+      "downscale_width": 64,
+      "downscale_height": 36,
+      "period_ms": null
+    },
+    {
+      "id": "analysis_limit_1",
+      "name": "Frame Limit",
+      "type": "analysis_limit",
+      "enabled": true,
+      "max_frames": 10000
+    },
+    {
+      "id": "filter_1",
+      "name": "Quality Filters",
+      "type": "filter",
+      "enabled": true,
+      "top_k_enabled": true,
+      "top_k": 100,
+      "filters": [
+        {
+          "name": "MeanLuma",
+          "enabled": true,
+          "parameters": {
+            "min_y": 10.0,
+            "max_y": 250.0
+          }
+        },
+        {
+          "name": "VarLuma",
+          "enabled": true,
+          "parameters": {
+            "min_var": 5.0
+          }
+        },
+        {
+          "name": "Saturation",
+          "enabled": true,
+          "parameters": {
+            "min_sat": 15.0
+          }
+        },
+        {
+          "name": "FrameDiff",
+          "enabled": true,
+          "parameters": {
+            "diff_thr": 3.0,
+            "downscale": [64, 36]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ai_1",
+      "name": "Shot Boundary Detection",
+      "type": "ai",
+      "enabled": true,
+      "model_type": "shot_boundary",
+      "preprocessor_enabled": true,
+      "target_size": [224, 224],
+      "threshold": 0.3,
+      "top_k_enabled": true,
+      "top_k": 50
+    },
+    {
+      "id": "export_1",
+      "name": "Export",
+      "type": "export",
+      "enabled": true,
+      "mode": "ui_and_local",
+      "local_directory": "exports/sessions",
+      "image_format": "jpeg",
+      "include_metrics": true,
+      "include_filter_summary": true
+    }
+  ]
+}

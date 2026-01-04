@@ -1,0 +1,76 @@
+{
+  "id": "fast_pipeline",
+  "name": "Fast Processing Pipeline",
+  "description": "Schnelle Verarbeitung mit minimalen Filtern",
+  "created_at": "2025-01-10T19:33:00Z",
+  "blocks": [
+    {
+      "id": "source_1",
+      "name": "Video Source",
+      "type": "source",
+      "enabled": true,
+      "source_type": "file",
+      "source_path": "",
+      "downscale_enabled": true,
+      "downscale_width": 32,
+      "downscale_height": 18,
+      "period_ms": null
+    },
+    {
+      "id": "analysis_limit_1",
+      "name": "Frame Limit",
+      "type": "analysis_limit",
+      "enabled": true,
+      "max_frames": 5000
+    },
+    {
+      "id": "filter_1",
+      "name": "Basic Filters",
+      "type": "filter",
+      "enabled": true,
+      "top_k_enabled": true,
+      "top_k": 50,
+      "filters": [
+        {
+          "name": "MeanLuma",
+          "enabled": true,
+          "parameters": {
+            "min_y": 5.0,
+            "max_y": 255.0
+          }
+        },
+        {
+          "name": "FrameDiff",
+          "enabled": true,
+          "parameters": {
+            "diff_thr": 5.0,
+            "downscale": [32, 18]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ai_1",
+      "name": "Shot Boundary Detection",
+      "type": "ai",
+      "enabled": true,
+      "model_type": "shot_boundary",
+      "preprocessor_enabled": true,
+      "target_size": [128, 128],
+      "threshold": 0.4,
+      "top_k_enabled": true,
+      "top_k": 25
+    },
+    {
+      "id": "export_1",
+      "name": "Export",
+      "type": "export",
+      "enabled": true,
+      "mode": "ui_only",
+      "local_directory": "exports/sessions",
+      "image_format": "jpeg",
+      "include_metrics": false,
+      "include_filter_summary": false
+    }
+  ]
+}

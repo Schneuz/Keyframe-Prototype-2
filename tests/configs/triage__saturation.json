@@ -1,0 +1,65 @@
+{
+  "blocks": [
+    {
+      "id": "import-block",
+      "type": "import",
+      "name": "Import",
+      "enabled": true,
+      "config": {
+        "source_type": "file",
+        "source_path": "uploads\\camera 3 close up.mp4"
+      }
+    },
+    {
+      "id": "analysis-limit",
+      "type": "analysis_limit",
+      "name": "Limit",
+      "enabled": true,
+      "config": {
+        "max_frames": 3600
+      }
+    },
+    {
+      "id": "downscale",
+      "type": "downscale",
+      "name": "Downscale",
+      "enabled": true,
+      "config": {
+        "target_width": 480,
+        "target_height": 270
+      }
+    },
+    {
+      "id": "triage_saturation",
+      "type": "filter",
+      "name": "Triage saturation",
+      "enabled": true,
+      "config": {
+        "filters": [
+          {
+            "name": "saturation",
+            "enabled": true,
+            "threshold": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "export",
+      "type": "export",
+      "name": "Export",
+      "enabled": true,
+      "config": {
+        "mode": "ui_and_local",
+        "local_directory": "exports\\placeholder",
+        "include_metrics": true,
+        "include_filter_summary": true,
+        "image_format": "jpeg"
+      }
+    }
+  ],
+  "metadata": {
+    "version": "2.0",
+    "created_at": "2025-11-03T19:23:35.165845"
+  }
+}
